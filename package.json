@@ -4,7 +4,9 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "dev:frontends": "concurrently -k -n FE2550,FE3000,FE3540 \"vite --config vite.frontend.config.js --host 127.0.0.1 --port 2550 --strictPort --bypass-lock\" \"vite --config vite.frontend.config.js --host 127.0.0.1 --port 3000 --strictPort --bypass-lock\" \"vite --config vite.frontend.config.js --host 127.0.0.1 --port 3540 --strictPort --bypass-lock\"",
+        "dev:all": "concurrently -k -n API,FE2550,FE3000,FE3540 \"php artisan serve --host=127.0.0.1 --port=8000\" \"vite --config vite.frontend.config.js --host 127.0.0.1 --port 2550 --strictPort --bypass-lock\" \"vite --config vite.frontend.config.js --host 127.0.0.1 --port 3000 --strictPort --bypass-lock\" \"vite --config vite.frontend.config.js --host 127.0.0.1 --port 3540 --strictPort --bypass-lock\""
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",

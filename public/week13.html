@@ -1,0 +1,1012 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pertemuan 13 — CORS & API Integration · V5</title><style>
+:root{--navy:#0b1734;--navy2:#172b59;--ink:#14264f;--muted:#4f6388;--blue:#167fd0;--blue2:#eaf4ff;--yellow:#ffd43b;--yellow2:#fff7d8;--green:#0c9b70;--green2:#e8f8f1;--red:#d94e5f;--red2:#fff0f1;--purple:#7652d6;--purple2:#f2edff;--line:#d4e0f2;--shadow:0 12px 28px rgba(28,55,103,.08)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--navy);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+#app{height:100dvh;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 18px;gap:10px}
+#top{width:min(100%,1500px);height:17px;display:flex;align-items:center;gap:14px;color:#e7efff;font-size:12px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;flex:none}
+#top .bar{height:5px;flex:1;border-radius:99px;background:#24385f;overflow:hidden}#progress{height:100%;width:8.3%;background:linear-gradient(90deg,#168de5,#f4ce36);border-radius:99px;transition:width .2s}#count{min-width:54px;text-align:right;color:#c2d0e9}
+#deck{position:relative;width:min(100%,1500px,calc((100dvh - 72px)*1.7777778));aspect-ratio:16/9;max-height:calc(100dvh - 55px);background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 22px 60px rgba(0,0,0,.22)}
+.slide{position:absolute;inset:0;display:none;padding:clamp(25px,2.35vw,38px);background:linear-gradient(135deg,#fff 0%,#fbfdff 74%,#f5f9ff 100%);overflow:hidden}
+.slide.active{display:flex;flex-direction:column;gap:clamp(13px,1.3vw,19px)}
+.slide:after{content:"";position:absolute;right:-95px;top:-125px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,211,61,.18),transparent 68%);pointer-events:none}
+.eyebrow{display:flex;align-items:center;gap:10px;font-size:clamp(11px,.82vw,13px);letter-spacing:.16em;text-transform:uppercase;font-weight:950;color:#526a91;position:relative;z-index:1}
+.pill{background:#fff1bd;color:#715400;border-radius:8px;padding:6px 10px;letter-spacing:.1em;font-size:11px}
+.title{font-weight:950;letter-spacing:-.04em;line-height:1.06;font-size:clamp(32px,2.75vw,45px);color:var(--ink);margin:0;position:relative;z-index:1}
+.subtitle{font-size:clamp(15px,1.12vw,18px);line-height:1.48;color:#4e6288;margin-top:-7px;position:relative;z-index:1}
+.rule{height:4px;width:58px;background:var(--yellow);border-radius:9px;margin-top:-8px}
+.content{display:grid;grid-template-columns:1fr 1fr;gap:clamp(15px,1.5vw,23px);min-height:0;flex:1;position:relative;z-index:1;align-items:center;align-content:center}
+.col{display:flex;flex-direction:column;gap:13px;min-width:0;min-height:0}
+.card{border:1px solid var(--line);border-radius:15px;background:#fff;box-shadow:var(--shadow);padding:clamp(14px,1.2vw,19px);min-width:0}
+.card.soft{background:#f4f8ff;box-shadow:none}.card.dark{background:var(--navy2);color:#fff;border-color:var(--navy2)}.card.yellow{background:var(--yellow2);border-color:#f2df9c;box-shadow:none}.card.green{background:var(--green2);border-color:#c7ebda;box-shadow:none}.card.red{background:var(--red2);border-color:#f4cbd1;box-shadow:none}
+.card h3{margin:0 0 7px;font-size:clamp(17px,1.3vw,21px);line-height:1.22;color:inherit}.card p{margin:0;color:#4f6388;font-size:clamp(14px,1.02vw,16px);line-height:1.5}.card.dark p{color:#e0e9fa}
+.small{font-size:clamp(13px,.92vw,15px)!important;line-height:1.5}.kicker{font-size:clamp(11px,.82vw,13px);text-transform:uppercase;letter-spacing:.14em;font-weight:950;color:#5d7196;margin-bottom:8px}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:5px 9px;font-weight:900;font-size:12px;white-space:nowrap}.blue{background:var(--blue2);color:#146db9}.green{background:var(--green2);color:#087b59}.yellow{background:var(--yellow2);color:#7a5b00}.purple{background:var(--purple2);color:#6042b7}.red{background:var(--red2);color:#b72e41}
+.btn{border:1px solid #cbd9ee;background:#fff;color:var(--ink);border-radius:10px;padding:10px 13px;font-size:clamp(13px,.9vw,15px);font-weight:900}.btn.primary{background:var(--navy2);border-color:var(--navy2);color:#fff}.btn.active{border-color:var(--blue);background:var(--blue2);color:#075fae}.btn.warn{background:var(--yellow);border-color:var(--yellow);color:#19274b}.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.flowstep{border:1px solid var(--line);border-radius:13px;padding:12px 9px;background:#fff;text-align:center;cursor:pointer;min-width:0}.flowstep:hover,.flowstep.selected{border-color:var(--blue);background:#f1f8ff;box-shadow:0 0 0 2px rgba(22,136,223,.09)}.flowstep .num{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;background:var(--blue2);color:var(--blue);font-weight:950;margin:0 auto 7px}.flowstep strong{display:block;font-size:clamp(12px,.9vw,15px);line-height:1.2;color:#14264f}.flowstep span:last-child{display:block;color:#52688e;font-size:clamp(11px,.8vw,13px);line-height:1.4;margin-top:5px}
+.code{background:#0d1b3b;color:#f0f5ff;border-radius:14px;padding:14px 16px;font:clamp(12px,.92vw,15px)/1.58 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow:auto;border:1px solid #213961}.info,.result{border-left:4px solid var(--yellow);background:var(--yellow2);padding:10px 12px;border-radius:0 10px 10px 0;font-size:clamp(13px,.92vw,15px);line-height:1.5;color:#725800}.info.blue{border-color:var(--blue);background:var(--blue2);color:#255a89}.info.green,.result.ok{border-color:var(--green);background:var(--green2);color:#116548}.result{border:0;background:var(--blue2);color:#235783;border-radius:10px}.result.bad{background:var(--red2);color:#a92e40}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.four{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.tabbar{display:flex;gap:7px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:#fff;padding:9px 12px;border-radius:9px;color:#334c78;font-size:13px;font-weight:900}.tab.active{background:var(--navy2);color:#fff;border-color:var(--navy2)}
+.endpoint{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#fff}.method{min-width:70px;text-align:center;border-radius:8px;padding:8px 9px;font-weight:950;color:#fff;font-size:13px}.get{background:#118fca}.post{background:#0c9b70}.put{background:#d69c00}.delete{background:#d94459}
+.input,textarea,select{color:#172954!important;background:#fff!important;border:1px solid #cbd9ee!important;border-radius:9px;padding:10px 12px;font-size:clamp(14px,1vw,16px)!important;width:100%;color-scheme:light!important;-webkit-text-fill-color:#172954!important}
+label{display:block;font-size:13px;font-weight:850;color:#2b426b;margin-bottom:5px}
+.programs{display:flex;flex-direction:column;gap:8px}.program{display:flex;align-items:center;gap:10px;background:#f7faff;border:1px solid #e2ebf8;border-radius:10px;padding:9px 11px}.program .id{height:30px;width:30px;display:grid;place-items:center;background:#e5f2ff;color:#147acb;border-radius:9px;font-weight:950}.program strong{font-size:14px;color:#1c335e}.program small{display:block;color:#5f7398;font-size:11px;margin-top:2px}
+.originbox{border:1px solid var(--line);border-radius:12px;padding:12px;background:#f8fbff}.originbox strong{display:block;margin-bottom:6px;color:#273f6c}
+.slide-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:auto;position:relative;z-index:1}.footerhint{color:#52678f;font-size:12px;line-height:1.35;max-width:68%}.nav{display:flex;gap:8px;align-items:center}.nav button{border:1px solid #cbd9ee;border-radius:10px;background:#fff;color:var(--ink);font-weight:950;padding:9px 13px;font-size:13px}.nav button:disabled{opacity:.35;cursor:default}
+.checkgrid,.reviewgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.check{display:flex;gap:8px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;line-height:1.3;color:#20365f}.check input{accent-color:var(--green);margin-top:2px;flex:none}
+details{border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:#fff}summary{font-size:12px;font-weight:900;cursor:pointer;color:#253e68}details p{margin:7px 0 0;color:#53688f;font-size:12px;line-height:1.4}
+.cover{justify-content:center;align-items:flex-start;text-align:left;padding-left:clamp(40px,5vw,78px);background:radial-gradient(circle at 88% 14%,rgba(255,211,61,.24),transparent 28%),linear-gradient(135deg,#fff 0%,#f4f9ff 100%)}.coverlabel{font-size:clamp(13px,1vw,16px);font-weight:950;letter-spacing:.2em;color:#7185ae;text-transform:uppercase}.cover h1{font-size:clamp(52px,7.2vw,100px);line-height:.98;letter-spacing:-.06em;margin:18px 0;color:var(--navy);max-width:1000px}.cover h1 em{font-style:normal;color:var(--blue)}.coverline{width:95px;height:7px;background:var(--yellow);border-radius:99px}.coverfooter{margin-top:28px;font-size:clamp(15px,1.1vw,18px);font-weight:850;color:#60749d}
+@media(max-width:850px){html,body{height:auto;min-height:100%;overflow:auto}#app{height:auto;min-height:100dvh;padding:8px;align-items:stretch}#top{width:100%;height:15px;font-size:9px}#deck{width:100%;max-height:none;aspect-ratio:auto;min-height:calc(100dvh - 50px);height:auto;border-radius:15px}.slide{position:relative;inset:auto;display:none;min-height:calc(100dvh - 50px);height:auto;padding:19px 16px;overflow:visible}.slide.active{display:flex}.content{grid-template-columns:1fr;gap:13px;align-items:start}.flow{grid-template-columns:repeat(2,1fr)}.three,.four{grid-template-columns:1fr}.two,.checkgrid,.reviewgrid{grid-template-columns:1fr}.cover h1{font-size:clamp(44px,12vw,72px)}.slide-foot{margin-top:12px;align-items:flex-end}.footerhint{max-width:100%}}
+
+input[type="file"]{color-scheme:light!important;background:#f4f8ff!important;color:#263c67!important;-webkit-text-fill-color:#263c67!important;border:1px solid #cbd9ee!important;border-radius:9px;padding:8px!important}
+input[type="file"]::file-selector-button{color:#fff!important;-webkit-text-fill-color:#fff!important;background:#176fc0!important;border:0;border-radius:7px;padding:8px 11px;margin-right:9px;font-weight:850}
+
+
+/* V2 — classroom layout corrections after a full 16:9 review */
+.slide .content{min-height:0;flex:1 1 0;align-items:center}
+.slide .slide-foot{flex:0 0 auto;min-height:38px;padding-top:4px;z-index:4}
+.slide .content:has(> .col:only-child){grid-template-columns:minmax(0,1fr)}
+.slide .content:has(> .col:only-child) > .col{width:100%}
+
+/* Slide 2 (formerly 3): let the API flow use the entire canvas instead of half a grid. */
+.slide[data-name="Apa itu API integration"] .content > .col{width:100%;gap:12px}
+.slide[data-name="Apa itu API integration"] .content > .col > .content{width:100%;grid-template-columns:1fr 1fr;gap:16px}
+.slide[data-name="Apa itu API integration"] .flowstep{min-height:102px;display:flex;flex-direction:column;justify-content:center}
+.slide[data-name="Apa itu API integration"] .content > .col > .four{width:100%}
+
+/* Slide 5 (formerly 6): keep JSON panel and footer clearly separated. */
+.slide[data-name="GET dan Fetch API"] .content{align-items:center;gap:18px}
+.slide[data-name="GET dan Fetch API"] .content > .col{gap:10px}
+.slide[data-name="GET dan Fetch API"] #jsonPanel{padding:13px}
+.slide[data-name="GET dan Fetch API"] #jsonPanel .code{font-size:13px;line-height:1.38;padding:10px 12px}
+.slide[data-name="GET dan Fetch API"] .card.dark{padding:14px}
+.slide[data-name="GET dan Fetch API"] .card.dark .code{font-size:13px;line-height:1.42;padding:11px 12px}
+
+/* Slide 8 (formerly 9): compact the code / workflow block so the footer remains clear. */
+.slide[data-name="File upload dari frontend"] .content{align-items:center;gap:18px}
+.slide[data-name="File upload dari frontend"] .content > .col{gap:10px}
+.slide[data-name="File upload dari frontend"] .card{padding:14px}
+.slide[data-name="File upload dari frontend"] .card.dark .code{font-size:12.5px;line-height:1.38;padding:10px 12px}
+.slide[data-name="File upload dari frontend"] textarea{min-height:64px}
+
+/* Slide 9 (formerly 10): keep the title to one line at classroom width. */
+.slide[data-name="Sprint 11 dan tiga task"] .title{font-size:clamp(29px,2.35vw,38px);max-width:1370px}
+.slide[data-name="Sprint 11 dan tiga task"] .content{gap:18px}
+.slide[data-name="Sprint 11 dan tiga task"] .card{padding:14px}
+
+/* Slide 11 (formerly 12): compress the review / checklist area without shrinking core text. */
+.slide[data-name="Review dan completion checklist"] .content{align-items:center;gap:18px}
+.slide[data-name="Review dan completion checklist"] .content > .col{gap:10px}
+.slide[data-name="Review dan completion checklist"] .content > .col > .card{padding:13px}
+.slide[data-name="Review dan completion checklist"] .reviewgrid{gap:5px}
+.slide[data-name="Review dan completion checklist"] details{padding:6px 8px}
+.slide[data-name="Review dan completion checklist"] summary{font-size:12px;line-height:1.25}
+.slide[data-name="Review dan completion checklist"] .checkgrid{gap:5px}
+.slide[data-name="Review dan completion checklist"] .check{padding:6px 7px;font-size:12px;line-height:1.25}
+.slide[data-name="Review dan completion checklist"] .card.dark h3{font-size:17px;line-height:1.25}
+.slide[data-name="Review dan completion checklist"] .card.dark p{font-size:13px;line-height:1.4}
+.slide[data-name="Review dan completion checklist"] .card.dark{padding:12px 14px}
+
+/* Slightly more deliberate vertical rhythm across the whole deck. */
+.slide.active{gap:clamp(11px,1.05vw,16px)}
+@media(max-width:850px){
+ .slide .content:has(> .col:only-child){display:grid;grid-template-columns:1fr}
+ .slide[data-name="Apa itu API integration"] .content > .col > .content{grid-template-columns:1fr}
+ .slide[data-name="Sprint 11 dan tiga task"] .title{font-size:32px}
+ .slide .slide-foot{flex-wrap:wrap}
+}
+
+
+/* Correct API integration slide row sizing: no vertical overlap. */
+.slide[data-name="Apa itu API integration"] > .content{
+  display:block!important;
+  height:100%;
+  min-height:0;
+  overflow:visible;
+}
+.slide[data-name="Apa itu API integration"] > .content > .col{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:104px minmax(175px,1fr) 48px;
+  gap:13px!important;
+  height:100%;
+  width:100%;
+  align-content:stretch;
+  min-height:0;
+}
+.slide[data-name="Apa itu API integration"] .flow{
+  grid-row:1;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:10px;
+  min-height:104px;
+  height:104px;
+  align-self:stretch;
+}
+.slide[data-name="Apa itu API integration"] .flowstep{
+  height:104px;
+  min-height:104px;
+  padding:10px 12px;
+}
+.slide[data-name="Apa itu API integration"] .content > .col > .content{
+  grid-row:2;
+  display:grid!important;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  width:100%;
+  min-height:175px;
+  height:auto;
+  flex:none;
+  margin:0;
+  padding:0;
+  align-items:stretch;
+}
+.slide[data-name="Apa itu API integration"] .content > .col > .content > .card{
+  height:100%;
+}
+.slide[data-name="Apa itu API integration"] .content > .col > .four{
+  grid-row:3;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  width:100%;
+  align-self:stretch;
+}
+
+/* In the closing review slide, preserve clear separation between review and checklist. */
+.slide[data-name="Review dan completion checklist"] .content > .col{
+  min-width:0;
+}
+.slide[data-name="Review dan completion checklist"] .reviewgrid{
+  grid-template-columns:1fr 1fr;
+}
+.slide[data-name="Review dan completion checklist"] .card.dark{
+  min-height:112px;
+}
+@media(max-width:850px){
+ .slide[data-name="Apa itu API integration"] > .content{height:auto}
+ .slide[data-name="Apa itu API integration"] > .content > .col{
+   display:flex!important;height:auto;gap:12px!important
+ }
+ .slide[data-name="Apa itu API integration"] .flow{height:auto;min-height:0}
+ .slide[data-name="Apa itu API integration"] .flowstep{height:auto;min-height:95px}
+ .slide[data-name="Apa itu API integration"] .content > .col > .content{display:grid!important;grid-template-columns:1fr;min-height:0}
+ .slide[data-name="Apa itu API integration"] .content > .col > .four{grid-template-columns:1fr 1fr}
+}
+
+
+/* Final breathing room on dense content pages. */
+.slide[data-name="POST data dari frontend"] .content > .col{gap:9px}
+.slide[data-name="POST data dari frontend"] .content .card{padding:12px}
+.slide[data-name="POST data dari frontend"] .card.dark .code{font-size:12.5px;line-height:1.35;padding:10px 12px}
+.slide[data-name="POST data dari frontend"] textarea{min-height:62px}
+
+.slide[data-name="JWT dan API integration"] .content > .col{gap:8px}
+.slide[data-name="JWT dan API integration"] .content .card{padding:12px}
+.slide[data-name="JWT dan API integration"] .card.dark .code{font-size:12.5px;line-height:1.35;padding:10px 12px}
+.slide[data-name="JWT dan API integration"] .info{padding:8px 10px}
+
+.slide[data-name="Review dan completion checklist"] .content > .col{gap:8px}
+.slide[data-name="Review dan completion checklist"] .content > .col > .card{padding:11px}
+.slide[data-name="Review dan completion checklist"] .card.dark{padding:9px 12px}
+.slide[data-name="Review dan completion checklist"] .card.dark h3{font-size:16px;line-height:1.2;margin-bottom:5px}
+.slide[data-name="Review dan completion checklist"] .card.dark p{font-size:12px;line-height:1.3}
+
+
+/* V3 responsive layout: prevent text collision in embedded / short classroom viewports. */
+@media (max-height:780px) and (min-width:851px){
+  #app{padding:7px 12px;gap:6px}
+  #top{height:14px;font-size:10px;gap:10px}
+  #deck{width:min(100%,1500px,calc((100dvh - 48px)*1.7777778));max-height:calc(100dvh - 44px)}
+  .slide{padding:18px 25px;gap:9px}
+  .eyebrow{font-size:10px;gap:8px}
+  .pill{padding:4px 8px;font-size:9px}
+  .title{font-size:clamp(27px,2.45vw,35px);line-height:1.02;letter-spacing:-.035em}
+  .subtitle{font-size:clamp(13px,1.02vw,15px);line-height:1.3;margin-top:-4px}
+  .rule{height:3px;width:46px;margin-top:-4px}
+  .content{gap:13px;align-content:center}
+  .col{gap:9px}
+  .card{padding:12px}
+  .card h3{font-size:clamp(15px,1.15vw,18px);line-height:1.18;margin-bottom:6px}
+  .card p{font-size:clamp(12px,.92vw,14px);line-height:1.36}
+  .small{font-size:12px!important;line-height:1.35}
+  .kicker{font-size:10px;margin-bottom:6px}
+  .btn{font-size:12px;padding:8px 10px}
+  .endpoint{padding:8px 10px;gap:8px}
+  .flowstep{padding:8px 6px}
+  .flowstep strong{font-size:12px}
+  .flowstep span:last-child{font-size:10px;line-height:1.25}
+  .code{font-size:12px;line-height:1.38;padding:10px 12px}
+  .info,.result{font-size:12px;line-height:1.35;padding:8px 10px}
+  .program{padding:7px 9px;gap:8px}
+  .program strong{font-size:12px}
+  .program small{font-size:10px}
+  .slide-foot{min-height:30px;padding-top:2px;gap:8px}
+  .footerhint{font-size:10px;line-height:1.2}
+  .nav{gap:6px}
+  .nav button{font-size:11px;padding:7px 9px}
+  .cover{padding-left:42px}
+  .cover h1{font-size:clamp(48px,6.1vw,78px)}
+  .coverfooter{font-size:15px;margin-top:18px}
+  .checkgrid,.reviewgrid{gap:5px}
+  .check{font-size:10.5px;line-height:1.2;padding:6px}
+  details{padding:5px 7px}
+  summary{font-size:10.5px;line-height:1.2}
+  details p{font-size:11px;line-height:1.3}
+  .slide[data-name="Sprint 11 dan tiga task"] .title{font-size:clamp(27px,2.35vw,33px)}
+}
+@media (max-height:650px) and (min-width:851px){
+  #app{padding:4px 7px;gap:4px}
+  #top{height:11px;font-size:8px}
+  #deck{width:min(100%,1500px,calc((100dvh - 34px)*1.7777778));max-height:calc(100dvh - 31px)}
+  .slide{padding:12px 19px;gap:6px}
+  .eyebrow{font-size:8.5px}
+  .pill{font-size:8px;padding:3px 6px}
+  .title{font-size:clamp(22px,2.15vw,28px);line-height:1}
+  .subtitle{font-size:clamp(10px,.9vw,12px);line-height:1.2;margin-top:-3px}
+  .rule{width:38px;height:3px;margin-top:-3px}
+  .content{gap:9px}
+  .col{gap:6px}
+  .card{padding:8px}
+  .card h3{font-size:13px;line-height:1.15;margin-bottom:4px}
+  .card p{font-size:10.5px;line-height:1.25}
+  .small{font-size:10px!important}
+  .kicker{font-size:8px;margin-bottom:4px}
+  .btn{font-size:10px;padding:6px 8px}
+  .endpoint{padding:6px 8px;gap:6px}
+  .flowstep{padding:5px 4px;min-height:64px}
+  .flowstep .num{width:23px;height:23px;margin-bottom:4px}
+  .flowstep strong{font-size:10px}
+  .flowstep span:last-child{font-size:9px;line-height:1.15;margin-top:3px}
+  .code{font-size:10px;line-height:1.25;padding:7px 9px}
+  .info,.result{font-size:10px;line-height:1.25;padding:6px 8px}
+  .program{padding:5px 7px}
+  .program .id{width:24px;height:24px}
+  .program strong{font-size:10px}
+  .program small{font-size:9px}
+  .slide-foot{min-height:24px;padding-top:0}
+  .footerhint{font-size:9px}
+  .nav button{font-size:9px;padding:5px 7px}
+  .cover{padding-left:30px}
+  .cover h1{font-size:clamp(40px,5.5vw,60px);margin:10px 0}
+  .coverfooter{font-size:12px;margin-top:12px}
+  .check{font-size:9px;padding:4px;gap:5px}
+  details{padding:4px 5px}
+  summary{font-size:9px;line-height:1.1}
+  details p{font-size:9.5px;line-height:1.2}
+  .slide[data-name="Sprint 11 dan tiga task"] .title{font-size:clamp(22px,2vw,27px)}
+  .slide[data-name="Review dan completion checklist"] .card.dark h3{font-size:13px}
+  .slide[data-name="Review dan completion checklist"] .card.dark p{font-size:10px}
+}
+
+
+/* V3 final corrections found during 1024x576 review. */
+@media (max-height:650px) and (min-width:851px){
+  .slide .content{align-content:start;align-items:start;padding-top:2px}
+  .slide[data-name="Apa itu API integration"] .content > .col > .four .endpoint{
+    min-width:0;padding:4px 5px;gap:4px;overflow:hidden
+  }
+  .slide[data-name="Apa itu API integration"] .content > .col > .four .method{
+    min-width:43px;padding:5px 4px;font-size:9px
+  }
+  .slide[data-name="Apa itu API integration"] .content > .col > .four code{
+    font-size:8px;white-space:nowrap;letter-spacing:-.03em
+  }
+
+  .slide[data-name="GET dan Fetch API"] .content{align-items:start;align-content:start}
+  .slide[data-name="GET dan Fetch API"] .content > .col{gap:5px}
+  .slide[data-name="GET dan Fetch API"] .card.dark{padding:8px}
+  .slide[data-name="GET dan Fetch API"] .card.dark .code{
+    font-size:9px;line-height:1.14;padding:6px 8px
+  }
+  .slide[data-name="GET dan Fetch API"] #jsonPanel{padding:8px}
+  .slide[data-name="GET dan Fetch API"] #jsonPanel .code{
+    font-size:9px;line-height:1.12;padding:6px 8px
+  }
+  .slide[data-name="GET dan Fetch API"] .program{padding:4px 6px}
+  .slide[data-name="GET dan Fetch API"] .program .id{width:22px;height:22px}
+  .slide[data-name="GET dan Fetch API"] .program strong{font-size:9px}
+  .slide[data-name="GET dan Fetch API"] .program small{font-size:8px}
+
+  .slide[data-name="File upload dari frontend"] .content{align-items:start;align-content:start}
+  .slide[data-name="File upload dari frontend"] .content > .col{gap:5px}
+  .slide[data-name="File upload dari frontend"] .card{padding:7px}
+  .slide[data-name="File upload dari frontend"] .card.dark .code{
+    font-size:9px;line-height:1.12;padding:6px 8px
+  }
+  .slide[data-name="File upload dari frontend"] .info{
+    font-size:9px;line-height:1.15;padding:5px 7px
+  }
+  .slide[data-name="File upload dari frontend"] .flowstep{padding:4px}
+  .slide[data-name="File upload dari frontend"] .flowstep .num{width:20px;height:20px;margin-bottom:2px}
+
+  .slide[data-name="Review dan completion checklist"] .title{
+    font-size:clamp(19px,1.95vw,23px);line-height:1.05;max-width:100%
+  }
+  .slide[data-name="Review dan completion checklist"] .subtitle{
+    font-size:10px;line-height:1.2;max-width:100%
+  }
+  .slide[data-name="Review dan completion checklist"] > .content{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    align-items:start;align-content:start;gap:8px;padding-top:3px
+  }
+  .slide[data-name="Review dan completion checklist"] .content > .col{
+    align-self:start;gap:6px;min-width:0
+  }
+  .slide[data-name="Review dan completion checklist"] .content > .col > .card{
+    padding:7px;min-width:0
+  }
+  .slide[data-name="Review dan completion checklist"] .reviewgrid{
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:4px
+  }
+  .slide[data-name="Review dan completion checklist"] details{
+    min-width:0;padding:4px 5px;border-radius:7px
+  }
+  .slide[data-name="Review dan completion checklist"] summary{
+    font-size:8px;line-height:1.12;overflow-wrap:anywhere
+  }
+  .slide[data-name="Review dan completion checklist"] details p{
+    font-size:8.5px;line-height:1.15
+  }
+  .slide[data-name="Review dan completion checklist"] .checkgrid{
+    grid-template-columns:repeat(3,minmax(0,1fr));gap:4px
+  }
+  .slide[data-name="Review dan completion checklist"] .check{
+    min-width:0;font-size:8px;line-height:1.1;padding:4px;gap:4px;overflow-wrap:anywhere
+  }
+  .slide[data-name="Review dan completion checklist"] .check input{
+    width:11px;height:11px;margin:1px 0 0
+  }
+  .slide[data-name="Review dan completion checklist"] #checkProgress{
+    font-size:9px;padding:5px 7px
+  }
+  .slide[data-name="Review dan completion checklist"] .card.dark{
+    min-height:0;padding:7px 9px
+  }
+  .slide[data-name="Review dan completion checklist"] .card.dark h3{
+    font-size:11px;line-height:1.15;margin-bottom:4px
+  }
+  .slide[data-name="Review dan completion checklist"] .card.dark p{
+    font-size:8.5px;line-height:1.15
+  }
+}
+
+
+/* V4 — keep the GET demo output inside its own reserved panel.
+   Updating the JSON must never change the height/position of the slide heading. */
+.slide[data-name="GET dan Fetch API"] > .content{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  align-items:stretch!important;
+  align-content:stretch!important;
+  min-height:0!important;
+  overflow:visible!important;
+}
+.slide[data-name="GET dan Fetch API"] > .content > .col{
+  display:grid!important;
+  height:100%!important;
+  min-height:0!important;
+  align-content:stretch!important;
+  align-items:stretch!important;
+  gap:10px!important;
+}
+.slide[data-name="GET dan Fetch API"] > .content > .col:first-child{
+  grid-template-rows:minmax(0,1fr) auto!important;
+}
+.slide[data-name="GET dan Fetch API"] > .content > .col:last-child{
+  grid-template-rows:auto minmax(0,1fr)!important;
+}
+.slide[data-name="GET dan Fetch API"] #programList{min-height:0!important}
+.slide[data-name="GET dan Fetch API"] #jsonPanel{
+  display:flex!important;
+  flex-direction:column!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:100%!important;
+  overflow:hidden!important;
+  align-self:stretch!important;
+}
+.slide[data-name="GET dan Fetch API"] #jsonPanel .kicker{flex:0 0 auto!important}
+.slide[data-name="GET dan Fetch API"] #jsonPanel pre.code{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  max-height:100%!important;
+  overflow:auto!important;
+  white-space:pre!important;
+  overflow-wrap:normal!important;
+  margin-bottom:0!important;
+  scrollbar-width:thin;
+}
+.slide[data-name="GET dan Fetch API"] #jsonPanel pre.code::-webkit-scrollbar{width:7px;height:7px}
+.slide[data-name="GET dan Fetch API"] #jsonPanel pre.code::-webkit-scrollbar-thumb{background:#526b94;border-radius:99px}
+@media(max-width:850px){
+  .slide[data-name="GET dan Fetch API"] > .content{
+    display:grid!important;
+    grid-template-columns:1fr!important;
+    align-items:stretch!important;
+    overflow:visible!important;
+  }
+  .slide[data-name="GET dan Fetch API"] > .content > .col{display:flex!important;height:auto!important}
+  .slide[data-name="GET dan Fetch API"] #jsonPanel{
+    height:auto!important;max-height:none!important;overflow:visible!important
+  }
+  .slide[data-name="GET dan Fetch API"] #jsonPanel pre.code{max-height:260px!important;overflow:auto!important}
+}
+
+
+/* V5 — remove the oversized empty navy area under the Fetch demo controls.
+   Keep the dark card content-sized; the remaining slide canvas stays white. */
+.slide[data-name="GET dan Fetch API"] > .content > .col:first-child{
+  display:flex!important;
+  flex-direction:column!important;
+  height:auto!important;
+  min-height:0!important;
+  align-self:start!important;
+  align-content:start!important;
+  justify-content:flex-start!important;
+  gap:10px!important;
+}
+.slide[data-name="GET dan Fetch API"] > .content > .col:first-child > .card.dark{
+  display:flex!important;
+  flex-direction:column!important;
+  flex:0 0 auto!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  align-self:stretch!important;
+}
+.slide[data-name="GET dan Fetch API"] > .content > .col:first-child > .info{
+  flex:0 0 auto!important;
+  margin:0!important;
+}
+/* The JSON area remains independently height-bounded and scrollable. */
+.slide[data-name="GET dan Fetch API"] > .content > .col:last-child{
+  min-height:0!important;
+  align-self:stretch!important;
+}
+@media(max-width:850px){
+  .slide[data-name="GET dan Fetch API"] > .content > .col:first-child{
+    height:auto!important;
+    align-self:stretch!important;
+  }
+  .slide[data-name="GET dan Fetch API"] > .content > .col:first-child > .card.dark{
+    height:auto!important;
+  }
+}
+
+</style></head><body><div id="app"><div id="top"><span id="topTitle">SLIDE 01 / PEMBUKA</span><div class="bar"><div id="progress"></div></div><span id="count">1 / 11</span></div><main id="deck">
+<section class="slide active cover" data-name="Pembuka">
+<div class="coverlabel">Pertemuan 13 · Full-stack integration</div><h1>CORS &amp;<br><em>API INTEGRATION</em></h1><div class="coverline"></div>
+<div class="coverfooter">Menghubungkan frontend dengan REST API Laravel.</div>
+<div class="slide-foot"><span class="footerhint">Dari backend yang sudah dibuat menuju aplikasi full-stack yang dapat digunakan.</span><div class="nav"><button data-nav="next">Mulai →</button></div></div></section>
+<section class="slide" data-name="Apa itu API integration">
+ <div class="eyebrow"><span class="pill">SLIDE 02</span>APA ITU API INTEGRATION</div>
+ <h2 class="title">API integration menghubungkan frontend dengan backend.</h2>
+ <p class="subtitle">Frontend meminta data atau mengirim perubahan; backend memprosesnya dan mengembalikan respons yang dapat dibaca frontend.</p><div class="rule"></div>
+ <div class="content">
+<div class="col" style="gap:13px">
+ <div class="flow" id="integrationFlow">
+  <button class="flowstep selected" data-integrate="0"><span class="num">01</span><strong>Frontend</strong><span>Memulai aksi</span></button>
+  <button class="flowstep" data-integrate="1"><span class="num">02</span><strong>HTTP Request</strong><span>Mengirim permintaan</span></button>
+  <button class="flowstep" data-integrate="2"><span class="num">03</span><strong>REST API</strong><span>Endpoint Laravel</span></button>
+  <button class="flowstep" data-integrate="3"><span class="num">04</span><strong>Backend</strong><span>Logic dan database</span></button>
+  <button class="flowstep" data-integrate="4"><span class="num">05</span><strong>JSON Response</strong><span>Data dikembalikan</span></button>
+ </div>
+ <div class="content" style="grid-template-columns:1fr 1fr;align-items:stretch">
+  <div class="card soft"><div class="two">
+   <div><span class="badge blue">Frontend</span><h3 style="margin-top:8px">UI</h3><p class="small">Form, tombol, daftar program, dan interaksi pengguna.</p></div>
+   <div><span class="badge yellow">Backend</span><h3 style="margin-top:8px">Logic</h3><p class="small">Routing, controller, validasi, autentikasi, dan database.</p></div>
+  </div></div>
+  <div class="card dark" id="integrationDetail"><div class="kicker" style="color:#c5d9fa">LANGKAH 01</div><h3>Frontend memulai aksi pengguna.</h3><p>Contohnya pengguna membuka halaman program. Frontend membutuhkan daftar program sehingga memanggil endpoint GET /api/programs.</p></div>
+ </div>
+ <div class="four">
+  <div class="endpoint"><span class="method get">GET</span><code>/api/programs</code></div>
+  <div class="endpoint"><span class="method post">POST</span><code>/api/programs</code></div>
+  <div class="endpoint"><span class="method put">PUT</span><code>/api/programs/{id}</code></div>
+  <div class="endpoint"><span class="method delete">DELETE</span><code>/api/programs/{id}</code></div>
+ </div>
+</div></div>
+ <div class="slide-foot"><span class="footerhint">Klik alur untuk memahami apa yang dikerjakan tiap bagian.</span><div class="nav"><button data-nav="prev">← Sebelumnya</button><button data-nav="next">Berikutnya →</button></div></div>
+</section>
+<section class="slide" data-name="CORS dan origin">
+ <div class="eyebrow"><span class="pill">SLIDE 03</span>CORS DAN ORIGIN</div>
+ <h2 class="title">CORS mengatur akses request lintas origin dari browser.</h2>
+ <p class="subtitle">CORS adalah Cross-Origin Resource Sharing. Browser memeriksa izin ketika frontend meminta resource dari origin yang berbeda.</p><div class="rule"></div>
+ <div class="content">
+<div class="col">
+ <div class="card"><div class="kicker">UJI SAME-ORIGIN VS CROSS-ORIGIN</div>
+  <label for="frontOrigin">Origin frontend</label><select id="frontOrigin" class="input">
+   <option value="http://localhost:2550">http://localhost:2550</option><option value="http://localhost:3000">http://localhost:3000</option><option value="http://localhost:3540">http://localhost:3540</option><option value="http://127.0.0.1:2550">http://127.0.0.1:2550</option><option value="http://127.0.0.1:3000">http://127.0.0.1:3000</option><option value="http://127.0.0.1:3540">http://127.0.0.1:3540</option><option value="http://localhost:8000">http://localhost:8000</option><option value="https://app.example.com">https://app.example.com</option>
+  </select>
+  <label for="apiOrigin" style="margin-top:10px">Origin API</label><select id="apiOrigin" class="input">
+   <option value="http://localhost:8000">http://localhost:8000</option><option value="http://localhost:3000">http://localhost:3000</option><option value="https://api.example.com">https://api.example.com</option>
+  </select>
+  <div class="btnrow" style="margin-top:12px"><button class="btn primary" id="checkOrigin">Bandingkan origin</button><button class="btn" id="swapOrigin">Tukar</button></div>
+  <div class="result" id="originResult" style="margin-top:10px">Pilih origin frontend dan API, lalu bandingkan.</div>
+ </div>
+</div>
+<div class="col">
+ <div class="card dark"><div class="kicker" style="color:#c5d9fa">ORIGIN TERDIRI DARI</div>
+  <div class="three">
+   <div><span class="badge blue">Protocol</span><h3 style="margin-top:9px">http / https</h3></div>
+   <div><span class="badge green">Host</span><h3 style="margin-top:9px">localhost</h3></div>
+   <div><span class="badge yellow">Port</span><h3 style="margin-top:9px">3000 / 8000</h3></div>
+  </div>
+  <p style="margin-top:12px">Jika salah satu bagian berbeda, origin dianggap berbeda. localhost:3000 dan localhost:8000 adalah cross-origin karena port berbeda.</p>
+ </div>
+ <div class="card"><h3>Contoh dari materi</h3><div class="two">
+  <div class="originbox"><strong>Frontend</strong><code>http://localhost:3000</code></div>
+  <div class="originbox"><strong>Laravel API</strong><code>http://localhost:8000</code></div>
+ </div><div class="info" style="margin-top:10px">CORS bukan autentikasi dan bukan firewall server. CORS adalah mekanisme browser berbasis response header yang mengatur apakah JavaScript pada origin tertentu boleh membaca respons.</div></div>
+</div></div>
+ <div class="slide-foot"><span class="footerhint">Coba ubah port saja. Apakah hasilnya tetap same-origin?</span><div class="nav"><button data-nav="prev">← Sebelumnya</button><button data-nav="next">Berikutnya →</button></div></div>
+</section>
+<section class="slide" data-name="Mengapa CORS diperlukan">
+ <div class="eyebrow"><span class="pill">SLIDE 04</span>MENGAPA CORS DIPERLUKAN</div>
+ <h2 class="title">Browser memeriksa izin sebelum frontend membaca respons lintas origin.</h2>
+ <p class="subtitle">Konfigurasi CORS yang sesuai membuat browser mengizinkan frontend pada origin yang ditentukan untuk mengakses respons API.</p><div class="rule"></div>
+ <div class="content">
+<div class="col">
+ <div class="kicker">PILIH KONDISI SERVER</div>
+ <div class="two">
+  <button class="card red" data-cors="deny" style="text-align:left"><span class="badge red">Tanpa izin</span><h3 style="margin-top:9px">Origin tidak diizinkan</h3><p class="small">Response tidak memiliki izin CORS yang cocok.</p></button>
+  <button class="card green" data-cors="allow" style="text-align:left"><span class="badge green">Izin cocok</span><h3 style="margin-top:9px">Origin diizinkan</h3><p class="small">Response mengizinkan origin frontend.</p></button>
+ </div>
+ <div class="card dark" id="corsResult"><div class="kicker" style="color:#c5d9fa">HASIL PEMERIKSAAN BROWSER</div><h3>Request lintas origin diblokir untuk akses JavaScript.</h3><p>Browser tidak mengizinkan JavaScript membaca respons karena izin CORS tidak sesuai.</p></div>
+</div>
+<div class="col">
+ <div class="kicker">ALUR REQUEST</div>
+ <div class="col" style="gap:8px">
+  <div class="endpoint"><span class="badge blue">01</span><strong>Frontend</strong><span class="small">Mengirim HTTP request</span></div>
+  <div class="endpoint"><span class="badge purple">02</span><strong>Browser</strong><span class="small">Memeriksa kebijakan CORS</span></div>
+  <div class="endpoint"><span class="badge yellow">03</span><strong>Laravel API</strong><span class="small">Mengirim response header</span></div>
+  <div class="endpoint"><span class="badge green">04</span><strong>Browser</strong><span class="small">Mengizinkan atau menolak akses respons</span></div>
+ </div>
+ <div class="info blue">CORS tidak menggantikan autentikasi. Endpoint yang dilindungi tetap harus memeriksa token atau kredensial pada backend.</div>
+</div></div>
+ <div class="slide-foot"><span class="footerhint">Coba kondisi Izin cocok dan bandingkan hasilnya dengan Tanpa izin.</span><div class="nav"><button data-nav="prev">← Sebelumnya</button><button data-nav="next">Berikutnya →</button></div></div>
+</section>
+<section class="slide" data-name="GET dan Fetch API">
+ <div class="eyebrow"><span class="pill">SLIDE 05</span>GET DAN FETCH API</div>
+ <h2 class="title">Frontend mengambil data program melalui GET dan Fetch API.</h2>
+ <p class="subtitle">Fetch mengirim request ke endpoint; respons dibaca sebagai JSON; JavaScript kemudian menggunakan data untuk membentuk tampilan.</p><div class="rule"></div>
+ <div class="content">
+<div class="col">
+ <div class="card dark">
+  <div class="row between"><div class="kicker" style="color:#c5d9fa">CONTOH FETCH</div><span class="badge yellow">GET</span></div>
+  <pre class="code">fetch('/api/programs')
+  .then(response =&gt; response.json())
+  .then(data =&gt; {
+    const programs = data.data;
+    renderProgramList(programs);
+  });</pre>
+  <div class="btnrow" style="margin-top:11px"><button class="btn warn" id="runGet">Jalankan GET demo</button><button class="btn" id="showJson">Lihat JSON</button></div>
+ </div>
+ <div class="info blue">Pada frontend dan API dengan host berbeda, gunakan base URL API yang sesuai dan pastikan CORS dikonfigurasi.</div>
+</div>
+<div class="col">
+ <div class="card"><div class="row between"><h3>Program List</h3><span class="badge green" id="getStatus">Belum diminta</span></div>
+  <div id="programList" class="programs">
+   <div class="program"><span class="id">1</span><div><strong>Pendidikan</strong><small>Contoh data program</small></div></div>
+   <div class="program"><span class="id">2</span><div><strong>Kesehatan</strong><small>Contoh data program</small></div></div>
+   <div class="program"><span class="id">3</span><div><strong>Lingkungan</strong><small>Contoh data program</small></div></div>
+  </div>
+ </div>
+ <div class="card dark" id="jsonPanel"><div class="kicker" style="color:#c5d9fa">JSON RESPONSE</div><pre class="code" style="margin-top:8px">{
+  "data": [
+    { "id": 1, "nama": "Pendidikan" },
+    { "id": 2, "nama": "Kesehatan" },
+    { "id": 3, "nama": "Lingkungan" }
+  ]
+}</pre></div>
+</div></div>
+ <div class="slide-foot"><span class="footerhint">Perhatikan hubungan endpoint → JSON → JavaScript → daftar program.</span><div class="nav"><button data-nav="prev">← Sebelumnya</button><button data-nav="next">Berikutnya →</button></div></div>
+</section>
+<section class="slide" data-name="POST data dari frontend">
+ <div class="eyebrow"><span class="pill">SLIDE 06</span>POST DATA DARI FRONTEND</div>
+ <h2 class="title">POST mengirim data form frontend ke Laravel API.</h2>
+ <p class="subtitle">Frontend menyiapkan payload, mengirim request POST, lalu backend memvalidasi dan menyimpan data sebelum mengembalikan respons.</p><div class="rule"></div>
+ <div class="content">
+<div class="col">
+ <div class="card"><div class="row between"><h3>Form tambah program</h3><span class="badge green">Simulasi POST</span></div>
+  <label for="postName">Nama program</label><input id="postName" class="input" value="Pendidikan Digital">
+  <label for="postDesc" style="margin-top:9px">Deskripsi</label><textarea id="postDesc" class="input" rows="3">Program untuk meningkatkan literasi digital.</textarea>
+  <div class="btnrow" style="margin-top:11px"><button class="btn primary" id="sendPost">Kirim POST</button><button class="btn" id="resetPost">Reset</button></div>
+  <div class="result" id="postResult" style="margin-top:10px">Isi form lalu kirim untuk melihat payload dan respons simulasi.</div>
+ </div>
+</div>
+<div class="col">
+ <div class="card dark"><div class="kicker" style="color:#c5d9fa">JAVASCRIPT · REQUEST BODY</div>
+  <pre class="code">fetch('/api/programs', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify(data)
+})</pre>
+ </div>
+ <div class="card"><h3>Apa yang terjadi di backend?</h3>
+  <div class="three">
+   <div class="flowstep"><span class="num">1</span><strong>Laravel</strong><span>Menerima POST</span></div>
+   <div class="flowstep"><span class="num">2</span><strong>Validate</strong><span>Periksa input</span></div>
+   <div class="flowstep"><span class="num">3</span><strong>Database</strong><span>Simpan record</span></div>
+  </div>
+  <div class="info green" style="margin-top:10px">Jika berhasil, API mengembalikan JSON response. Frontend dapat memperbarui daftar program berdasarkan respons tersebut.</div>
+ </div>
+</div></div>
+ <div class="slide-foot"><span class="footerhint">Simulasi tidak mengirim data ke Laravel sungguhan; amati bentuk request dan responsnya.</span><div class="nav"><button data-nav="prev">← Sebelumnya</button><button data-nav="next">Berikutnya →</button></div></div>
+</section>
+<section class="slide" data-name="JWT dan API integration">
+ <div class="eyebrow"><span class="pill">SLIDE 07</span>JWT DAN API INTEGRATION</div>
+ <h2 class="title">JWT menghubungkan proses login dengan protected API.</h2>
+ <p class="subtitle">Setelah login berhasil, frontend menerima token dan mengirimkannya pada request ke endpoint yang membutuhkan autentikasi.</p><div class="rule"></div>
+ <div class="content">
+<div class="col">
+ <div class="card"><div class="kicker">SIMULASI LOGIN</div>
+  <label for="loginEmail">Email</label><input id="loginEmail" class="input" value="student@example.com">
+  <label for="loginPass" style="margin-top:9px">Password</label><input id="loginPass" type="password" class="input" value="password123">
+  <div class="btnrow" style="margin-top:11px"><button class="btn primary" id="doLogin">Login demo</button><button class="btn" id="clearToken">Hapus token</button></div>
+  <div class="result" id="loginResult" style="margin-top:10px">Belum login. Token belum tersedia.</div>
+ </div>
+ <div class="card soft"><h3>Alur token</h3><p class="small">Login → Laravel memverifikasi kredensial → JWT diterbitkan → frontend menyimpan token sesuai strategi aplikasi.</p></div>
+</div>
+<div class="col">
+ <div class="card dark"><div class="kicker" style="color:#c5d9fa">REQUEST KE PROTECTED API</div>
+  <pre class="code">fetch('/api/programs', {
+  headers: {
+    'Authorization': `Bearer ${token}`
+  }
+})</pre>
+  <div class="btnrow" style="margin-top:11px"><button class="btn warn" id="callProtected">Panggil protected API</button></div>
+  <div id="protectedResult" class="result" style="margin-top:10px">Request belum dijalankan.</div>
+ </div>
+ <div class="card"><h3>Yang harus dipahami</h3><div class="two">
+  <div><span class="badge purple">JWT</span><p class="small" style="margin-top:6px">Membawa klaim identitas dalam token yang ditandatangani.</p></div>
+  <div><span class="badge blue">Middleware</span><p class="small" style="margin-top:6px">Memverifikasi token sebelum request mencapai resource API.</p></div>
+ </div><div class="info">Demo ini menggunakan token tiruan di memori browser, bukan JWT valid dan bukan autentikasi server sungguhan.</div></div>
+</div></div>
+ <div class="slide-foot"><span class="footerhint">Login menghasilkan token; request protected mengirim token melalui Authorization: Bearer.</span><div class="nav"><button data-nav="prev">← Sebelumnya</button><button data-nav="next">Berikutnya →</button></div></div>
+</section>
+<section class="slide" data-name="File upload dari frontend">
+ <div class="eyebrow"><span class="pill">SLIDE 08</span>FILE UPLOAD DARI FRONTEND</div>
+ <h2 class="title">FormData mengirim field dan file dalam satu request.</h2>
+ <p class="subtitle">Frontend memilih gambar, memasukkan data ke FormData, lalu mengirimkannya ke endpoint Laravel untuk diproses dan disimpan.</p><div class="rule"></div>
+ <div class="content">
+<div class="col">
+ <div class="card"><div class="kicker">FORM UPLOAD PROGRAM</div>
+  <label for="uploadName">Nama program</label><input id="uploadName" class="input" value="Program Pendidikan">
+  <label for="uploadDesc" style="margin-top:8px">Deskripsi</label><textarea id="uploadDesc" class="input" rows="2">Program pembelajaran.</textarea>
+  <label for="uploadFile" style="margin-top:8px">Pilih gambar</label><input id="uploadFile" type="file" accept="image/*" class="input">
+  <div class="btnrow" style="margin-top:10px"><button class="btn primary" id="simulateUpload">Simulasikan upload</button><button class="btn" id="resetUpload">Reset</button></div>
+  <div class="result" id="uploadResult" style="margin-top:10px">Pilih file gambar untuk menampilkan metadata file.</div>
+ </div>
+</div>
+<div class="col">
+ <div class="card dark"><div class="kicker" style="color:#c5d9fa">FORMDATA</div>
+  <pre class="code">const formData = new FormData();
+
+formData.append('nama', nama);
+formData.append('deskripsi', deskripsi);
+formData.append('gambar', file);
+
+fetch('/api/programs', {
+  method: 'POST',
+  body: formData
+});</pre>
+ </div>
+ <div class="card"><h3>Alur pada Laravel</h3>
+  <div class="three">
+   <div class="flowstep"><span class="num">1</span><strong>Request</strong><span>Terima FormData</span></div>
+   <div class="flowstep"><span class="num">2</span><strong>Validation</strong><span>Validasi field & file</span></div>
+   <div class="flowstep"><span class="num">3</span><strong>Storage</strong><span>Simpan file</span></div>
+  </div>
+  <div class="info blue" style="margin-top:10px">Untuk upload berbasis FormData, biarkan browser mengatur header Content-Type dan boundary multipart secara otomatis.</div>
+ </div>
+</div></div>
+ <div class="slide-foot"><span class="footerhint">File picker hanya membaca file lokal di browser; tidak mengunggah file ke server.</span><div class="nav"><button data-nav="prev">← Sebelumnya</button><button data-nav="next">Berikutnya →</button></div></div>
+</section>
+<section class="slide" data-name="Sprint 11 dan tiga task">
+ <div class="eyebrow"><span class="pill">SLIDE 09</span>SPRINT 11 DAN TIGA TASK</div>
+ <h2 class="title">Sprint 11 menghubungkan frontend dengan seluruh kemampuan API.</h2>
+ <p class="subtitle">Tiga task dikerjakan pada satu aplikasi: konfigurasi CORS, konsumsi Program API, lalu koneksi operasi CRUD ke frontend.</p><div class="rule"></div>
+ <div class="content">
+<div class="col">
+ <div class="tabbar">
+  <button class="tab active" data-sprint="0">Task 01 · CORS</button>
+  <button class="tab" data-sprint="1">Task 02 · GET API</button>
+  <button class="tab" data-sprint="2">Task 03 · CRUD</button>
+ </div>
+ <div class="card dark" id="sprintDetail">
+  <span class="badge yellow">TASK 01</span><h3 style="margin-top:10px">Configure CORS</h3>
+  <p>Konfigurasikan Laravel agar frontend pada origin yang digunakan dapat mengakses endpoint API. Uji request dari frontend dan pastikan tidak ada CORS error.</p>
+  <pre class="code" style="margin-top:12px">'allowed_origins' =&gt; [
+  'http://localhost:2550',
+  'http://localhost:3000',
+  'http://localhost:3540',
+  'http://127.0.0.1:2550',
+  'http://127.0.0.1:3000',
+  'http://127.0.0.1:3540',
+],</pre>
+ </div>
+</div>
+<div class="col">
+ <div class="card"><div class="kicker">TARGET SPRINT</div>
+  <div class="programs">
+   <div class="program"><span class="id">01</span><div><strong>Frontend dapat mengakses API</strong><small>CORS dikonfigurasi dengan benar.</small></div></div>
+   <div class="program"><span class="id">02</span><div><strong>GET API berhasil</strong><small>Data JSON diterima dan ditampilkan.</small></div></div>
+   <div class="program"><span class="id">03</span><div><strong>POST API berhasil</strong><small>Frontend dapat membuat data.</small></div></div>
+   <div class="program"><span class="id">04</span><div><strong>CRUD terhubung ke frontend</strong><small>Create, read, update, delete.</small></div></div>
+   <div class="program"><span class="id">05</span><div><strong>JWT dapat digunakan</strong><small>Protected API dapat diakses.</small></div></div>
+   <div class="program"><span class="id">06</span><div><strong>Commit & Push</strong><small>Repository ter-update.</small></div></div>
+  </div>
+ </div>
+ <div class="info">Pilih setiap task untuk melihat pekerjaan dan bukti yang harus ditunjukkan.</div>
+</div></div>
+ <div class="slide-foot"><span class="footerhint">Tiga task ini harus terintegrasi pada aplikasi frontend yang sama.</span><div class="nav"><button data-nav="prev">← Sebelumnya</button><button data-nav="next">Berikutnya →</button></div></div>
+</section>
+<section class="slide" data-name="Demo dan API integration testing">
+ <div class="eyebrow"><span class="pill">SLIDE 10</span>DEMO DAN API INTEGRATION TESTING</div>
+ <h2 class="title">Buktikan alur integrasi, bukan hanya potongan kode.</h2>
+ <p class="subtitle">Uji GET, CREATE, UPDATE, DELETE, JWT, dan CORS untuk memastikan frontend, API, autentikasi, serta browser bekerja bersama.</p><div class="rule"></div>
+ <div class="content">
+<div class="col">
+ <div class="kicker">PILIH SKENARIO DEMO</div>
+ <div class="three">
+  <button class="flowstep selected" data-demo="get"><span class="num">01</span><strong>GET</strong><span>Ambil data</span></button>
+  <button class="flowstep" data-demo="create"><span class="num">02</span><strong>CREATE</strong><span>Tambah program</span></button>
+  <button class="flowstep" data-demo="update"><span class="num">03</span><strong>UPDATE</strong><span>Edit program</span></button>
+  <button class="flowstep" data-demo="delete"><span class="num">04</span><strong>DELETE</strong><span>Hapus program</span></button>
+  <button class="flowstep" data-demo="jwt"><span class="num">05</span><strong>JWT</strong><span>Protected API</span></button>
+  <button class="flowstep" data-demo="cors"><span class="num">06</span><strong>CORS</strong><span>Akses origin</span></button>
+ </div>
+ <div class="card dark" id="demoDetail"><div class="kicker" style="color:#c5d9fa">DEMO 01 · GET</div><h3>Frontend meminta daftar program.</h3><p>GET /api/programs → Laravel mengembalikan JSON → frontend menampilkan daftar program.</p></div>
+</div>
+<div class="col">
+ <div class="card"><div class="kicker">DATA PROGRAM DEMO</div><div class="programs" id="demoPrograms">
+  <div class="program"><span class="id">1</span><div><strong>Pendidikan</strong><small>Program pendidikan</small></div></div>
+  <div class="program"><span class="id">2</span><div><strong>Kesehatan</strong><small>Program kesehatan</small></div></div>
+  <div class="program"><span class="id">3</span><div><strong>Lingkungan</strong><small>Program lingkungan</small></div></div>
+ </div></div>
+ <div class="card soft"><div class="row between"><h3>Hasil demo</h3><span class="badge blue" id="demoBadge">Siap</span></div>
+  <div id="demoOutput" class="result">Pilih skenario di sebelah kiri untuk melihat hasil demo lokal.</div>
+  <div class="btnrow" style="margin-top:10px"><button class="btn primary" id="runDemo">Jalankan skenario</button><button class="btn" id="resetDemo">Reset data demo</button></div>
+ </div>
+</div></div>
+ <div class="slide-foot"><span class="footerhint">Operasi pada slide ini memakai data lokal browser, bukan Laravel API aktif.</span><div class="nav"><button data-nav="prev">← Sebelumnya</button><button data-nav="next">Berikutnya →</button></div></div>
+</section>
+<section class="slide" data-name="Review dan completion checklist">
+ <div class="eyebrow"><span class="pill">SLIDE 11</span>REVIEW DAN COMPLETION CHECKLIST</div>
+ <h2 class="title">Frontend harus dapat berkomunikasi dengan REST API Laravel.</h2>
+ <p class="subtitle">Sprint selesai ketika request, response, tampilan frontend, CORS, autentikasi, dan repository telah dibuktikan.</p><div class="rule"></div>
+ <div class="content">
+<div class="col">
+ <div class="card"><div class="kicker">REVIEW CEPAT · KLIK PERTANYAAN</div><div class="reviewgrid">
+  <details><summary>01 · Apa itu CORS?</summary><p>Cross-Origin Resource Sharing: mekanisme berbasis response header yang memberi tahu browser origin mana yang boleh membaca respons.</p></details>
+  <details><summary>02 · Apa yang dimaksud origin?</summary><p>Kombinasi protocol, host, dan port.</p></details>
+  <details><summary>03 · Same-origin vs cross-origin?</summary><p>Same-origin memiliki protocol, host, dan port yang sama. Jika salah satu berbeda, origin berbeda.</p></details>
+  <details><summary>04 · Mengapa browser melakukan CORS check?</summary><p>Browser menerapkan kebijakan same-origin dan memeriksa izin response untuk request lintas origin.</p></details>
+  <details><summary>05 · Apa fungsi fetch()?</summary><p>Mengirim HTTP request dari JavaScript dan menghasilkan Promise untuk menangani respons.</p></details>
+  <details><summary>06 · Bagaimana frontend menerima JSON?</summary><p>Respons dibaca menggunakan response.json(), lalu data digunakan untuk memperbarui UI.</p></details>
+  <details><summary>07 · Bagaimana frontend mengirim POST?</summary><p>Siapkan payload, tentukan method POST, header yang sesuai, dan body request.</p></details>
+  <details><summary>08 · Bagaimana JWT digunakan?</summary><p>Frontend menerima token setelah login dan mengirimkannya dalam Authorization: Bearer pada protected request.</p></details>
+  <details><summary>09 · Apa hubungan CORS dan API integration?</summary><p>CORS menentukan apakah browser mengizinkan frontend membaca respons API lintas origin.</p></details>
+  <details><summary>10 · Bagaimana frontend dan backend berkomunikasi?</summary><p>Frontend mengirim HTTP request ke endpoint; backend memproses dan mengembalikan response, biasanya dalam format JSON.</p></details>
+ </div></div>
+</div>
+<div class="col">
+ <div class="card"><div class="kicker">COMPLETION CHECKLIST</div><div class="checkgrid" id="completion">
+  <label class="check"><input type="checkbox"> CORS dipahami dan dikonfigurasi.</label>
+  <label class="check"><input type="checkbox"> Origin frontend dikenali.</label>
+  <label class="check"><input type="checkbox"> Frontend dapat mengakses API.</label>
+  <label class="check"><input type="checkbox"> GET API berhasil.</label>
+  <label class="check"><input type="checkbox"> POST API berhasil.</label>
+  <label class="check"><input type="checkbox"> UPDATE API berhasil.</label>
+  <label class="check"><input type="checkbox"> DELETE API berhasil.</label>
+  <label class="check"><input type="checkbox"> JSON response diproses.</label>
+  <label class="check"><input type="checkbox"> Data tampil di frontend.</label>
+  <label class="check"><input type="checkbox"> Login API berhasil.</label>
+  <label class="check"><input type="checkbox"> Bearer token digunakan.</label>
+  <label class="check"><input type="checkbox"> Protected API dapat diakses.</label>
+  <label class="check"><input type="checkbox"> Commit dan Push selesai.</label>
+ </div><div class="result" id="checkProgress" style="margin-top:10px">0 dari 13 kriteria dicentang.</div></div>
+ <div class="card dark"><div class="kicker" style="color:#c5d9fa">DEFINITION OF DONE</div><h3>Frontend berhasil menggunakan Laravel API untuk menampilkan dan mengelola data program.</h3><p>Demo harus memperlihatkan GET, POST, UPDATE, DELETE, autentikasi JWT, dan request lintas origin tanpa CORS error.</p></div>
+</div></div>
+ <div class="slide-foot"><span class="footerhint">Akhiri Sprint dengan demonstrasi end-to-end dan repository yang ter-update.</span><div class="nav"><button data-nav="prev">← Sebelumnya</button><button data-nav="next">Berikutnya →</button></div></div>
+</section></main><script>
+const slides=[...document.querySelectorAll('.slide')];let current=0;
+const slideNames=slides.map(s=>s.dataset.name);
+function show(n){
+ current=Math.max(0,Math.min(slides.length-1,n));
+ slides.forEach((s,i)=>s.classList.toggle('active',i===current));
+ document.getElementById('progress').style.width=((current+1)/slides.length*100)+'%';
+ document.getElementById('count').textContent=(current+1)+' / '+slides.length;
+ document.getElementById('topTitle').textContent=`SLIDE ${String(current+1).padStart(2,'0')} / ${slideNames[current]}`;
+ document.querySelectorAll('[data-nav="prev"]').forEach(b=>b.disabled=current===0);
+ document.querySelectorAll('[data-nav="next"]').forEach(b=>b.disabled=current===slides.length-1);
+}
+document.addEventListener('click',e=>{
+ const n=e.target.closest('[data-nav]');
+ if(n){show(current+(n.dataset.nav==='next'?1:-1));return}
+});
+document.addEventListener('keydown',e=>{
+ if(['ArrowRight','PageDown',' '].includes(e.key)){if(e.target.matches('input,textarea,select'))return;e.preventDefault();show(current+1)}
+ if(['ArrowLeft','PageUp'].includes(e.key)){if(e.target.matches('input,textarea,select'))return;e.preventDefault();show(current-1)}
+ if(e.key.toLowerCase()==='f'&&!e.metaKey&&!e.ctrlKey){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}
+ if(e.key==='Home')show(0);if(e.key==='End')show(slides.length-1);
+});
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+// Week roadmap
+const weekData={
+ 9:['WEEK 09 · BACKEND FOUNDATION','Bangun fondasi data.','Laravel, Database, Eloquent, dan CRUD menyediakan struktur data serta operasi dasar aplikasi.'],
+ 10:['WEEK 10 · REST API','Sediakan endpoint.','Controller, Routing, dan REST API membuat kemampuan backend dapat dipanggil oleh client.'],
+ 11:['WEEK 11 · AUTHENTICATION','Lindungi resource.','JWT, Authentication, dan Middleware mengatur identitas pengguna dan akses ke endpoint.'],
+ 13:['WEEK 13 · INTEGRATION','Hubungkan frontend dan backend.','Frontend mengirim request ke REST API, browser memeriksa CORS ketika lintas origin, lalu frontend memproses JSON response.']
+};
+document.querySelectorAll('[data-week]').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('[data-week]').forEach(x=>x.classList.toggle('active',x===b));
+ const d=weekData[b.dataset.week];
+ document.getElementById('weekInfo').innerHTML=`<div class="kicker" style="color:#c5d9fa">${d[0]}</div><h3>${d[1]}</h3><p>${d[2]}</p>`;
+}));
+
+// API integration flow
+const integrate=[
+ ['LANGKAH 01 · FRONTEND','Frontend memulai aksi pengguna.','Contohnya pengguna membuka halaman program. Frontend membutuhkan daftar program sehingga memanggil endpoint GET /api/programs.'],
+ ['LANGKAH 02 · HTTP REQUEST','Frontend mengirim HTTP request.','Request membawa method, URL, header, dan bila diperlukan body. Browser menangani aturan keamanan web yang relevan.'],
+ ['LANGKAH 03 · REST API','Request diarahkan ke endpoint Laravel.','Routing mencocokkan method dan URL ke controller atau resource API yang sesuai.'],
+ ['LANGKAH 04 · BACKEND','Backend menjalankan proses.','Controller dapat melakukan validasi, memeriksa autentikasi, membaca atau mengubah record database.'],
+ ['LANGKAH 05 · JSON RESPONSE','Backend mengembalikan response.','Frontend membaca status dan JSON response, lalu memperbarui tampilan berdasarkan data yang diterima.']
+];
+document.querySelectorAll('[data-integrate]').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('[data-integrate]').forEach(x=>x.classList.toggle('selected',x===b));
+ const d=integrate[+b.dataset.integrate];
+ document.getElementById('integrationDetail').innerHTML=`<div class="kicker" style="color:#c5d9fa">${d[0]}</div><h3>${d[1]}</h3><p>${d[2]}</p>`;
+}));
+
+// Origin comparison
+function parseOrigin(value){const u=new URL(value);return {protocol:u.protocol,host:u.hostname,port:u.port||(u.protocol==='https:'?'443':'80'),origin:u.origin}}
+function checkOrigins(){
+ const f=parseOrigin(document.getElementById('frontOrigin').value),a=parseOrigin(document.getElementById('apiOrigin').value);
+ const same=f.origin===a.origin,el=document.getElementById('originResult');
+ el.className='result '+(same?'ok':'bad');
+ el.innerHTML=`<strong>${same?'SAME-ORIGIN':'CROSS-ORIGIN'}</strong><br>Frontend: ${f.origin}<br>API: ${a.origin}<br>${same?'Protocol, host, dan port sama. Browser tidak memerlukan izin CORS untuk request same-origin.':'Ada perbedaan protocol, host, atau port. Browser menerapkan pemeriksaan CORS pada request lintas origin.'}`;
+}
+document.getElementById('checkOrigin').addEventListener('click',checkOrigins);
+document.getElementById('swapOrigin').addEventListener('click',()=>{
+ const f=document.getElementById('frontOrigin'),a=document.getElementById('apiOrigin'),v=f.value;f.value=a.value;a.value=v;checkOrigins();
+});
+checkOrigins();
+
+// CORS allow / deny
+function setCors(mode){
+ const el=document.getElementById('corsResult');
+ if(mode==='allow'){
+  el.innerHTML='<div class="kicker" style="color:#c5d9fa">HASIL PEMERIKSAAN BROWSER</div><h3>Browser mengizinkan frontend membaca respons API.</h3><p>Server mengirim header izin CORS yang cocok dengan origin frontend. Request dapat diproses oleh JavaScript setelah respons diterima.</p><div class="badge green" style="margin-top:10px">ALLOWED · RESPONSE ACCESSIBLE</div>';
+ }else{
+  el.innerHTML='<div class="kicker" style="color:#c5d9fa">HASIL PEMERIKSAAN BROWSER</div><h3>Request lintas origin diblokir untuk akses JavaScript.</h3><p>Browser tidak mengizinkan JavaScript membaca respons karena izin CORS tidak sesuai.</p><div class="badge red" style="margin-top:10px">BLOCKED · CORS ERROR</div>';
+ }
+}
+document.querySelectorAll('[data-cors]').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('[data-cors]').forEach(x=>x.style.outline=x===b?'3px solid rgba(22,136,223,.28)':'none');
+ setCors(b.dataset.cors);
+}));
+
+// GET API demo uses local sample data only
+const seedPrograms=[
+ {id:1,nama:'Pendidikan',deskripsi:'Contoh data program'},
+ {id:2,nama:'Kesehatan',deskripsi:'Contoh data program'},
+ {id:3,nama:'Lingkungan',deskripsi:'Contoh data program'}
+];
+function renderPrograms(items,target='programList'){
+ document.getElementById(target).innerHTML=items.map(x=>`<div class="program"><span class="id">${x.id}</span><div><strong>${esc(x.nama)}</strong><small>${esc(x.deskripsi||'Data program')}</small></div></div>`).join('')||'<div class="result">Belum ada data program.</div>';
+}
+document.getElementById('runGet').addEventListener('click',()=>{
+ renderPrograms(seedPrograms);
+ document.getElementById('getStatus').textContent='GET · 200 OK';
+ document.getElementById('jsonPanel').innerHTML='<div class="kicker" style="color:#c5d9fa">JSON RESPONSE · 200 OK</div><pre class="code" style="margin-top:8px">'+esc(JSON.stringify({data:seedPrograms},null,2))+'</pre>';
+});
+document.getElementById('showJson').addEventListener('click',()=>{
+ document.getElementById('jsonPanel').innerHTML='<div class="kicker" style="color:#c5d9fa">BENTUK JSON</div><pre class="code" style="margin-top:8px">'+esc(JSON.stringify({data:seedPrograms},null,2))+'</pre>';
+});
+
+// POST payload demo
+document.getElementById('sendPost').addEventListener('click',()=>{
+ const nama=document.getElementById('postName').value.trim(),deskripsi=document.getElementById('postDesc').value.trim(),r=document.getElementById('postResult');
+ if(!nama||!deskripsi){r.className='result bad';r.textContent='Validasi demo: nama dan deskripsi wajib diisi.';return}
+ r.className='result ok';r.innerHTML='<strong>POST siap diproses · 201 Created (simulasi)</strong><br>Request body:<pre style="white-space:pre-wrap;margin-top:6px">'+esc(JSON.stringify({nama,deskripsi},null,2))+'</pre>Laravel akan memvalidasi dan menyimpan record, lalu mengembalikan JSON.';
+});
+document.getElementById('resetPost').addEventListener('click',()=>{
+ document.getElementById('postName').value='Pendidikan Digital';document.getElementById('postDesc').value='Program untuk meningkatkan literasi digital.';
+ const r=document.getElementById('postResult');r.className='result';r.textContent='Form direset. Isi form lalu kirim untuk melihat payload dan respons simulasi.';
+});
+
+// JWT demo
+let demoToken=null;
+document.getElementById('doLogin').addEventListener('click',()=>{
+ const email=document.getElementById('loginEmail').value.trim();
+ if(!email){document.getElementById('loginResult').className='result bad';document.getElementById('loginResult').textContent='Email perlu diisi untuk demo login.';return}
+ demoToken='demo.jwt.token.for.classroom';
+ const r=document.getElementById('loginResult');r.className='result ok';r.innerHTML='<strong>Login berhasil (simulasi).</strong><br>Token demo diterima dan disimpan sementara di memori halaman.';
+ document.getElementById('protectedResult').className='result';document.getElementById('protectedResult').textContent='Token tersedia. Klik Panggil protected API.';
+});
+document.getElementById('clearToken').addEventListener('click',()=>{
+ demoToken=null;document.getElementById('loginResult').className='result';document.getElementById('loginResult').textContent='Token dihapus. Belum login.';
+ document.getElementById('protectedResult').className='result';document.getElementById('protectedResult').textContent='Request belum dijalankan.';
+});
+document.getElementById('callProtected').addEventListener('click',()=>{
+ const r=document.getElementById('protectedResult');
+ if(!demoToken){r.className='result bad';r.textContent='401 Unauthorized (simulasi): token belum tersedia. Login terlebih dahulu.'}
+ else{r.className='result ok';r.innerHTML='<strong>200 OK · Protected API dapat diakses (simulasi).</strong><br>Header: Authorization: Bearer demo.jwt.token.for.classroom'}
+});
+
+// FormData upload simulation
+const uploadInput=document.getElementById('uploadFile');
+uploadInput.addEventListener('change',()=>{
+ const f=uploadInput.files[0],r=document.getElementById('uploadResult');
+ if(!f){r.className='result';r.textContent='Pilih file gambar untuk menampilkan metadata file.';return}
+ r.className='result';r.innerHTML=`File dipilih: <strong>${esc(f.name)}</strong><br>Ukuran: ${(f.size/1024).toFixed(1)} KB · MIME: ${esc(f.type||'unknown')}`;
+});
+document.getElementById('simulateUpload').addEventListener('click',()=>{
+ const f=uploadInput.files[0],nama=document.getElementById('uploadName').value.trim(),desc=document.getElementById('uploadDesc').value.trim(),r=document.getElementById('uploadResult');
+ if(!nama||!desc||!f){r.className='result bad';r.textContent='Lengkapi nama, deskripsi, dan pilih file gambar terlebih dahulu.';return}
+ if(!f.type.startsWith('image/')){r.className='result bad';r.textContent='File harus berupa gambar untuk skenario ini.';return}
+ r.className='result ok';r.innerHTML=`<strong>FormData siap dikirim (simulasi).</strong><br>nama: ${esc(nama)}<br>deskripsi: ${esc(desc)}<br>gambar: ${esc(f.name)} (${(f.size/1024).toFixed(1)} KB)<br>Laravel akan menerima multipart request dan menyimpan file setelah validasi.`;
+});
+document.getElementById('resetUpload').addEventListener('click',()=>{
+ uploadInput.value='';document.getElementById('uploadName').value='Program Pendidikan';document.getElementById('uploadDesc').value='Program pembelajaran.';
+ const r=document.getElementById('uploadResult');r.className='result';r.textContent='Pilih file gambar untuk menampilkan metadata file.';
+});
+
+// Sprint 11 task tabs
+const sprintTasks=[
+ {badge:'TASK 01 · CORS',title:'Configure CORS',desc:'Konfigurasikan Laravel agar frontend pada origin yang digunakan dapat mengakses endpoint API. Uji request dari frontend dan pastikan tidak ada CORS error.',code:"'allowed_origins' => [\n  'http://localhost:2550',\n  'http://localhost:3000',\n  'http://localhost:3540',\n  'http://127.0.0.1:2550',\n  'http://127.0.0.1:3000',\n  'http://127.0.0.1:3540',\n],",proof:'Bukti: frontend pada port 2550, 3000, dan 3540 dapat memanggil Laravel API pada http://localhost:8000 tanpa CORS error.'},
+ {badge:'TASK 02 · CONSUME API',title:'Consume Program API',desc:'Gunakan Fetch API untuk mengambil GET /api/programs. Baca JSON response dan render daftar program secara dinamis, bukan menggunakan data hard-code.',code:"fetch('http://localhost:8000/api/programs')\n  .then(response => response.json())\n  .then(data => renderProgramList(data.data));",proof:'Bukti: data program dari Laravel tampil di halaman frontend setelah request GET berhasil.'},
+ {badge:'TASK 03 · CRUD',title:'Connect CRUD to Frontend',desc:'Hubungkan tindakan Create, Read, Update, dan Delete pada UI dengan endpoint REST API yang sesuai. Tangani success dan error response.',code:"GET    /api/programs\nPOST   /api/programs\nPUT    /api/programs/{id}\nDELETE /api/programs/{id}",proof:'Bukti: mahasiswa dapat menambah, melihat, mengedit, dan menghapus program melalui frontend.'}
+];
+document.querySelectorAll('[data-sprint]').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('[data-sprint]').forEach(x=>x.classList.toggle('active',x===b));
+ const d=sprintTasks[+b.dataset.sprint];
+ document.getElementById('sprintDetail').innerHTML=`<span class="badge yellow">${d.badge}</span><h3 style="margin-top:10px">${d.title}</h3><p>${d.desc}</p><pre class="code" style="margin-top:12px">${esc(d.code)}</pre><div class="info blue" style="margin-top:10px">${d.proof}</div>`;
+}));
+
+// End-to-end local demo state
+let demoData=[...seedPrograms],selectedDemo='get';
+const demoText={
+ get:['DEMO 01 · GET','Frontend meminta daftar program.','GET /api/programs → Laravel mengembalikan JSON → frontend menampilkan daftar program.'],
+ create:['DEMO 02 · CREATE','Frontend mengirim data program baru.','POST /api/programs → request divalidasi → record baru dibuat → frontend memperbarui daftar.'],
+ update:['DEMO 03 · UPDATE','Frontend mengubah data program.','PUT /api/programs/{id} → Laravel memperbarui record → frontend menampilkan nilai terbaru.'],
+ delete:['DEMO 04 · DELETE','Frontend menghapus data program.','DELETE /api/programs/{id} → Laravel menghapus record → frontend menghilangkan item dari daftar.'],
+ jwt:['DEMO 05 · JWT','Frontend memanggil endpoint yang dilindungi.','Login menghasilkan token. Frontend mengirim Authorization: Bearer token; middleware memverifikasi token.'],
+ cors:['DEMO 06 · CORS','Browser memeriksa izin origin frontend.','Frontend pada port 2550, 3000, atau 3540 memanggil API localhost:8000. Server harus mengirim izin CORS yang sesuai agar JavaScript dapat membaca respons.']
+};
+function setDemo(key){
+ selectedDemo=key;document.querySelectorAll('[data-demo]').forEach(x=>x.classList.toggle('selected',x.dataset.demo===key));
+ const d=demoText[key];document.getElementById('demoDetail').innerHTML=`<div class="kicker" style="color:#c5d9fa">${d[0]}</div><h3>${d[1]}</h3><p>${d[2]}</p>`;
+}
+document.querySelectorAll('[data-demo]').forEach(b=>b.addEventListener('click',()=>setDemo(b.dataset.demo)));
+document.getElementById('runDemo').addEventListener('click',()=>{
+ const badge=document.getElementById('demoBadge'),out=document.getElementById('demoOutput');
+ if(selectedDemo==='get'){renderPrograms(demoData,'demoPrograms');badge.textContent='200 OK';out.className='result ok';out.textContent=`GET berhasil (simulasi). ${demoData.length} record program ditampilkan.`}
+ if(selectedDemo==='create'){
+  const id=Math.max(0,...demoData.map(x=>x.id))+1;demoData.push({id,nama:'Program Baru',deskripsi:'Record dibuat dari frontend'});
+  renderPrograms(demoData,'demoPrograms');badge.textContent='201 Created';out.className='result ok';out.textContent='Program Baru berhasil ditambahkan ke data demo lokal.';
+ }
+ if(selectedDemo==='update'){
+  if(!demoData.length){badge.textContent='404';out.className='result bad';out.textContent='Tidak ada program untuk diperbarui.'}
+  else{demoData[0]={...demoData[0],nama:'Pendidikan (Updated)'};renderPrograms(demoData,'demoPrograms');badge.textContent='200 OK';out.className='result ok';out.textContent='Program pertama diperbarui pada data demo lokal.'}
+ }
+ if(selectedDemo==='delete'){
+  if(!demoData.length){badge.textContent='404';out.className='result bad';out.textContent='Tidak ada program untuk dihapus.'}
+  else{const removed=demoData.shift();renderPrograms(demoData,'demoPrograms');badge.textContent='200 OK';out.className='result ok';out.textContent=`Program "${removed.nama}" dihapus dari data demo lokal.`}
+ }
+ if(selectedDemo==='jwt'){badge.textContent='JWT FLOW';out.className='result';out.textContent='Alur demonstrasi: Login → token diterima → Authorization: Bearer → middleware → protected API. Gunakan simulasi login pada Slide 8.'}
+ if(selectedDemo==='cors'){badge.textContent='CORS';out.className='result';out.textContent='Bandingkan origin frontend dan API pada Slide 4, lalu uji kondisi izin pada Slide 5.'}
+});
+document.getElementById('resetDemo').addEventListener('click',()=>{
+ demoData=[...seedPrograms];renderPrograms(demoData,'demoPrograms');document.getElementById('demoBadge').textContent='Siap';
+ const r=document.getElementById('demoOutput');r.className='result';r.textContent='Data demo direset ke tiga program awal.';
+});
+
+// Completion checklist
+const checks=[...document.querySelectorAll('#completion input')];
+function updateChecks(){const n=checks.filter(x=>x.checked).length;const el=document.getElementById('checkProgress');el.textContent=`${n} dari ${checks.length} kriteria dicentang.`;el.className='result '+(n===checks.length?'ok':'')}
+checks.forEach(x=>x.addEventListener('change',updateChecks));
+show(0);
+</script></div></body></html>
