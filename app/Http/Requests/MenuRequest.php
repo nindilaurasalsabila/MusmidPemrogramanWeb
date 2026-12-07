@@ -16,13 +16,17 @@ class MenuRequest extends FormRequest
      */
     public function rules(): array
     {
+        $imageRule = $this->isMethod('post')
+            ? ['required', 'image', 'max:2048']
+            : ['nullable', 'image', 'max:2048'];
+
         return [
             'title' => ['required', 'string', 'max:100'],
             'stand' => ['required', 'string', 'max:100'],
             'price_num' => ['required', 'integer', 'min:0'],
             'stock' => ['required', 'integer', 'min:0'],
             'category' => ['required', 'in:makanan-berat,camilan,minuman'],
-            'img' => ['nullable', 'string', 'max:255'],
+            'image' => $imageRule,
             'is_available' => ['nullable', 'boolean'],
         ];
     }
@@ -43,6 +47,9 @@ class MenuRequest extends FormRequest
             'stock.integer' => 'Stok harus berupa angka.',
             'category.required' => 'Kategori wajib dipilih.',
             'category.in' => 'Kategori harus makanan-berat, camilan, atau minuman.',
+            'image.required' => 'File gambar wajib diunggah.',
+            'image.image' => 'File harus berupa gambar.',
+            'image.max' => 'Ukuran gambar maksimal 2048 KB (2 MB).',
         ];
     }
 }

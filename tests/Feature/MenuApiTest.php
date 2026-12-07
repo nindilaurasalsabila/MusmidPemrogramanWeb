@@ -6,7 +6,9 @@ use App\Models\MenuItem;
 use App\Models\User;
 use Database\Seeders\MenuItemSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class MenuApiTest extends TestCase
@@ -98,40 +100,58 @@ class MenuApiTest extends TestCase
 
     public function test_authenticated_api_crud_and_validation_status_codes(): void
     {
+        Storage::fake('public');
         $token = $this->obtainJwtToken();
 
-        // Validation error: empty input -> 422
+        // Validation error: empty input (includes image required) -> 422
         $this->withToken($token)
             ->postJson('/api/menus', [])
             ->assertStatus(422)
-            ->assertJsonValidationErrors(['title', 'stand', 'price_num', 'stock', 'category']);
+            ->assertJsonValidationErrors(['title', 'stand', 'price_num', 'stock', 'category', 'image']);
 
-        // Validation error: title > 100 chars -> 422
+        // Validation error: non-image file (PDF) -> 422
         $this->withToken($token)
-            ->postJson('/api/menus', [
-                'title' => str_repeat('A', 101),
-                'stand' => 'Stand 01',
-                'price_num' => 10000,
-                'stock' => 5,
+            ->post('/api/menus', [
+                'title' => 'Bakso Malang',
+                'stand' => 'Stand 05',
+                'price_num' => 14000,
+                'stock' => 10,
                 'category' => 'makanan-berat',
-            ])
+                'image' => UploadedFile::fake()->create('menu.pdf', 500, 'application/pdf'),
+            ], ['Accept' => 'application/json'])
             ->assertStatus(422)
-            ->assertJsonValidationErrors(['title']);
+            ->assertJsonValidationErrors(['image']);
 
-        // Valid POST -> 201
+        // Validation error: oversized image (> 2048 KB) -> 422
+        $this->withToken($token)
+            ->post('/api/menus', [
+                'title' => 'Bakso Malang',
+                'stand' => 'Stand 05',
+                'price_num' => 14000,
+                'stock' => 10,
+                'category' => 'makanan-berat',
+                'image' => UploadedFile::fake()->create('large.jpg', 3072, 'image/jpeg'),
+            ], ['Accept' => 'application/json'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['image']);
+
+        // Valid POST with image upload -> 201
         $createResponse = $this->withToken($token)
-            ->postJson('/api/menus', [
+            ->post('/api/menus', [
                 'title' => 'Bakso Malang',
                 'stand' => 'Kantin Bakso - Stand 05',
                 'price_num' => 14000,
                 'stock' => 25,
                 'category' => 'makanan-berat',
-            ]);
+                'image' => UploadedFile::fake()->create('bakso.jpg', 500, 'image/jpeg'),
+            ], ['Accept' => 'application/json']);
 
         $createResponse->assertStatus(201)
             ->assertJsonPath('data.title', 'Bakso Malang');
 
         $id = $createResponse->json('data.id');
+        $storedPath = $createResponse->json('data.img');
+        Storage::disk('public')->assertExists($storedPath);
 
         // Valid PUT -> 200
         $this->withToken($token)
@@ -153,5 +173,6 @@ class MenuApiTest extends TestCase
             ->assertJsonPath('message', 'Menu berhasil dihapus.');
 
         $this->assertDatabaseMissing('menu_items', ['id' => $id]);
+        Storage::disk('public')->assertMissing($storedPath);
     }
 }

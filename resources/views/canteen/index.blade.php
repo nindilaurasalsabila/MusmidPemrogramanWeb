@@ -60,7 +60,7 @@
                 @foreach ($menuItems as $item)
                     <article class="food-card" data-name="{{ strtolower($item->getTitle()) }}" data-category="{{ $item->getCategory() }}">
                         <div class="food-image">
-                            <img src="{{ asset($item->getImg()) }}" alt="{{ $item->getTitle() }}">
+                            <img src="{{ $item->getImageUrl() }}" alt="{{ $item->getTitle() }}">
                             <span class="food-badge">{{ $item->getCategoryLabel() }}</span>
                         </div>
                         <div class="food-details">

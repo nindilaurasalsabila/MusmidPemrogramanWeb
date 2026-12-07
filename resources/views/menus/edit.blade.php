@@ -81,7 +81,7 @@
                 </div>
             @endif
 
-            <form action="{{ route('menus.update', $menu) }}" method="POST">
+            <form action="{{ route('menus.update', $menu) }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
                 <div class="form-group">
@@ -109,13 +109,12 @@
                     <input type="number" id="stock" name="stock" value="{{ old('stock', $menu->stock) }}" min="0" required>
                 </div>
                 <div class="form-group">
-                    <label for="img">Gambar Menu</label>
-                    <select id="img" name="img">
-                        <option value="Assets/images/nasiGoreng.jpg" @selected(old('img', $menu->img) === 'Assets/images/nasiGoreng.jpg')>Nasi Goreng</option>
-                        <option value="Assets/images/nasiKuning.jpg" @selected(old('img', $menu->img) === 'Assets/images/nasiKuning.jpg')>Nasi Kuning / Mie</option>
-                        <option value="Assets/images/nasiAyamKatsu.jpg" @selected(old('img', $menu->img) === 'Assets/images/nasiAyamKatsu.jpg')>Ayam Katsu / Geprek</option>
-                        <option value="Assets/images/EstehManis.jpg" @selected(old('img', $menu->img) === 'Assets/images/EstehManis.jpg')>Minuman Segar</option>
-                    </select>
+                    <label>Gambar Saat Ini</label>
+                    <div style="margin-bottom:8px;">
+                        <img src="{{ $menu->getImageUrl() }}" alt="{{ $menu->getTitle() }}" style="width:140px; height:96px; object-fit:cover; border-radius:8px; border:1px solid #cbd5e1;">
+                    </div>
+                    <label for="image">Ganti Gambar Menu (Opsional, Maks. 2 MB)</label>
+                    <input type="file" id="image" name="image" accept="image/*">
                 </div>
                 <div class="form-group">
                     <label style="display:flex; align-items:center; gap:8px;">

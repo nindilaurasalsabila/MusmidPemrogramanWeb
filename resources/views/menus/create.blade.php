@@ -81,7 +81,7 @@
                 </div>
             @endif
 
-            <form action="{{ route('menus.store') }}" method="POST">
+            <form action="{{ route('menus.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="form-group">
                     <label for="title">Nama Menu</label>
@@ -108,13 +108,8 @@
                     <input type="number" id="stock" name="stock" value="{{ old('stock', 10) }}" min="0" required>
                 </div>
                 <div class="form-group">
-                    <label for="img">Gambar Menu</label>
-                    <select id="img" name="img">
-                        <option value="Assets/images/nasiGoreng.jpg" @selected(old('img') === 'Assets/images/nasiGoreng.jpg')>Nasi Goreng</option>
-                        <option value="Assets/images/nasiKuning.jpg" @selected(old('img') === 'Assets/images/nasiKuning.jpg')>Nasi Kuning / Mie</option>
-                        <option value="Assets/images/nasiAyamKatsu.jpg" @selected(old('img') === 'Assets/images/nasiAyamKatsu.jpg')>Ayam Katsu / Geprek</option>
-                        <option value="Assets/images/EstehManis.jpg" @selected(old('img') === 'Assets/images/EstehManis.jpg')>Minuman Segar</option>
-                    </select>
+                    <label for="image">Upload Gambar Menu (Maks. 2 MB)</label>
+                    <input type="file" id="image" name="image" accept="image/*" required>
                 </div>
                 <div class="form-group">
                     <label style="display:flex; align-items:center; gap:8px;">

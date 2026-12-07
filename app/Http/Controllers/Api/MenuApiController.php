@@ -20,11 +20,12 @@ class MenuApiController extends Controller
     }
 
     /**
-     * POST /api/menus — Membuat data menu baru dengan validasi (201 / 422).
+     * POST /api/menus — Membuat data menu baru beserta upload gambar (201 / 422).
      */
     public function store(MenuRequest $request): JsonResponse
     {
         $validated = $request->validated();
+        $path = $request->file('image')->store('menus', 'public');
 
         $menu = MenuItem::create([
             'key' => MenuItem::generateUniqueKey($validated['title']),
@@ -33,7 +34,7 @@ class MenuApiController extends Controller
             'price_num' => (int) $validated['price_num'],
             'stock' => (int) $validated['stock'],
             'category' => $validated['category'],
-            'img' => $validated['img'] ?? 'Assets/images/nasiGoreng.jpg',
+            'img' => $path,
             'is_available' => $request->has('is_available') ? $request->boolean('is_available') : true,
         ]);
 
@@ -54,11 +55,17 @@ class MenuApiController extends Controller
     }
 
     /**
-     * PUT/PATCH /api/menus/{menu} — Memperbarui data menu (200 / 422 / 404).
+     * PUT/PATCH /api/menus/{menu} — Memperbarui data menu dan gambar jika ada (200 / 422 / 404).
      */
     public function update(MenuRequest $request, MenuItem $menu): JsonResponse
     {
         $validated = $request->validated();
+        $path = $menu->img;
+
+        if ($request->hasFile('image')) {
+            $menu->deleteStoredImageIfOwned();
+            $path = $request->file('image')->store('menus', 'public');
+        }
 
         $menu->update([
             'title' => $validated['title'],
@@ -66,7 +73,7 @@ class MenuApiController extends Controller
             'price_num' => (int) $validated['price_num'],
             'stock' => (int) $validated['stock'],
             'category' => $validated['category'],
-            'img' => $validated['img'] ?? $menu->img,
+            'img' => $path,
             'is_available' => $request->has('is_available') ? $request->boolean('is_available') : $menu->is_available,
         ]);
 
@@ -77,10 +84,11 @@ class MenuApiController extends Controller
     }
 
     /**
-     * DELETE /api/menus/{menu} — Menghapus data menu (200 / 404).
+     * DELETE /api/menus/{menu} — Menghapus data menu dan file gambarnya (200 / 404).
      */
     public function destroy(MenuItem $menu): JsonResponse
     {
+        $menu->deleteStoredImageIfOwned();
         $menu->delete();
 
         return response()->json([

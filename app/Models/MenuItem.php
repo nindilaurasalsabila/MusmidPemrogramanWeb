@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class MenuItem extends Model
@@ -92,6 +93,25 @@ class MenuItem extends Model
     public function getImg(): string
     {
         return $this->img;
+    }
+
+    public function getImageUrl(): string
+    {
+        if (str_starts_with($this->img, 'Assets/') || str_starts_with($this->img, 'http')) {
+            return asset($this->img);
+        }
+
+        return asset('storage/' . ltrim($this->img, '/'));
+    }
+
+    /**
+     * Menghapus file gambar yang diupload di public disk (bukan asset bawaan).
+     */
+    public function deleteStoredImageIfOwned(): void
+    {
+        if ($this->img && !str_starts_with($this->img, 'Assets/') && !str_starts_with($this->img, 'http')) {
+            Storage::disk('public')->delete($this->img);
+        }
     }
 
     public function isAvailable(): bool

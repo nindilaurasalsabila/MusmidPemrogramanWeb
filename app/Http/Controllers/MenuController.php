@@ -32,11 +32,12 @@ class MenuController extends Controller
     }
 
     /**
-     * Menyimpan menu baru ke database setelah validasi (CREATE).
+     * Menyimpan menu baru dan file gambar ke storage (CREATE).
      */
     public function store(MenuRequest $request): RedirectResponse
     {
         $validated = $request->validated();
+        $path = $request->file('image')->store('menus', 'public');
 
         MenuItem::create([
             'key' => MenuItem::generateUniqueKey($validated['title']),
@@ -45,7 +46,7 @@ class MenuController extends Controller
             'price_num' => (int) $validated['price_num'],
             'stock' => (int) $validated['stock'],
             'category' => $validated['category'],
-            'img' => $validated['img'] ?: 'Assets/images/nasiGoreng.jpg',
+            'img' => $path,
             'is_available' => $request->boolean('is_available'),
         ]);
 
@@ -64,11 +65,17 @@ class MenuController extends Controller
     }
 
     /**
-     * Memperbarui data menu di database setelah validasi (UPDATE).
+     * Memperbarui data menu dan file gambar (jika diunggah) di database (UPDATE).
      */
     public function update(MenuRequest $request, MenuItem $menu): RedirectResponse
     {
         $validated = $request->validated();
+        $path = $menu->img;
+
+        if ($request->hasFile('image')) {
+            $menu->deleteStoredImageIfOwned();
+            $path = $request->file('image')->store('menus', 'public');
+        }
 
         $menu->update([
             'title' => $validated['title'],
@@ -76,7 +83,7 @@ class MenuController extends Controller
             'price_num' => (int) $validated['price_num'],
             'stock' => (int) $validated['stock'],
             'category' => $validated['category'],
-            'img' => $validated['img'] ?: $menu->img,
+            'img' => $path,
             'is_available' => $request->boolean('is_available'),
         ]);
 
@@ -84,10 +91,11 @@ class MenuController extends Controller
     }
 
     /**
-     * Menghapus menu dari database (DELETE).
+     * Menghapus menu beserta file gambarnya dari storage dan database (DELETE).
      */
     public function destroy(MenuItem $menu): RedirectResponse
     {
+        $menu->deleteStoredImageIfOwned();
         $menu->delete();
 
         return redirect()->route('menus.index')->with('success', 'Menu berhasil dihapus dari database!');

@@ -127,6 +127,7 @@
                 <thead>
                     <tr>
                         <th>No</th>
+                        <th>Gambar</th>
                         <th>Nama Menu</th>
                         <th>Stand</th>
                         <th>Kategori</th>
@@ -139,6 +140,7 @@
                     @forelse ($menuItems as $index => $item)
                         <tr>
                             <td>{{ $index + 1 }}</td>
+                            <td><img src="{{ $item->getImageUrl() }}" alt="{{ $item->getTitle() }}" style="width:56px; height:42px; object-fit:cover; border-radius:6px;"></td>
                             <td style="font-weight:600;">{{ $item->getTitle() }}</td>
                             <td>{{ $item->getStand() }}</td>
                             <td>{{ $item->getCategoryLabel() }}</td>
@@ -165,7 +167,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" style="text-align:center; padding:24px; color:#64748b;">Belum ada data menu di database.</td>
+                            <td colspan="8" style="text-align:center; padding:24px; color:#64748b;">Belum ada data menu di database.</td>
                         </tr>
                     @endforelse
                 </tbody>

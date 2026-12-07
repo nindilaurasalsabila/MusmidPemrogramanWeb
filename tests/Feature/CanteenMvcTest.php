@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\MenuItem;
 use Database\Seeders\MenuItemSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class CanteenMvcTest extends TestCase
@@ -41,6 +43,9 @@ class CanteenMvcTest extends TestCase
 
     public function test_menu_crud_flow(): void
     {
+        Storage::fake('public');
+        $image = UploadedFile::fake()->create('soto.jpg', 500, 'image/jpeg');
+
         // CREATE
         $this->post('/menus', [
             'title' => 'Soto Ayam Lamongan',
@@ -48,22 +53,26 @@ class CanteenMvcTest extends TestCase
             'price_num' => 13000,
             'stock' => 12,
             'category' => 'makanan-berat',
-            'img' => 'Assets/images/nasiGoreng.jpg',
+            'image' => $image,
             'is_available' => '1',
         ])->assertRedirect('/menus');
 
-        $this->assertDatabaseHas('menu_items', [
-            'key' => 'soto-ayam-lamongan',
-            'title' => 'Soto Ayam Lamongan',
-            'price_num' => 13000,
-        ]);
+        $menu = MenuItem::where('key', 'soto-ayam-lamongan')->firstOrFail();
+        $this->assertStringStartsWith('menus/', $menu->img);
+        Storage::disk('public')->assertExists($menu->img);
 
-        // READ
+        // READ (displayed on /menus and /)
         $this->get('/menus')
             ->assertStatus(200)
-            ->assertSee('Soto Ayam Lamongan');
+            ->assertSee('Soto Ayam Lamongan')
+            ->assertSee('storage/' . $menu->img);
 
-        $menu = MenuItem::where('key', 'soto-ayam-lamongan')->firstOrFail();
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('storage/' . $menu->img);
+
+        $oldPath = $menu->img;
+        $newImage = UploadedFile::fake()->create('soto-baru.png', 400, 'image/png');
 
         // UPDATE
         $this->put("/menus/{$menu->id}", [
@@ -72,15 +81,17 @@ class CanteenMvcTest extends TestCase
             'price_num' => 16000,
             'stock' => 8,
             'category' => 'makanan-berat',
-            'img' => 'Assets/images/nasiGoreng.jpg',
+            'image' => $newImage,
             'is_available' => '1',
         ])->assertRedirect('/menus');
 
-        $this->assertDatabaseHas('menu_items', [
-            'id' => $menu->id,
-            'title' => 'Soto Ayam Spesial',
-            'price_num' => 16000,
-        ]);
+        $menu->refresh();
+        $this->assertSame('Soto Ayam Spesial', $menu->title);
+        $this->assertSame(16000, $menu->price_num);
+        Storage::disk('public')->assertMissing($oldPath);
+        Storage::disk('public')->assertExists($menu->img);
+
+        $updatedPath = $menu->img;
 
         // DELETE
         $this->delete("/menus/{$menu->id}")
@@ -89,5 +100,6 @@ class CanteenMvcTest extends TestCase
         $this->assertDatabaseMissing('menu_items', [
             'id' => $menu->id,
         ]);
+        Storage::disk('public')->assertMissing($updatedPath);
     }
 }

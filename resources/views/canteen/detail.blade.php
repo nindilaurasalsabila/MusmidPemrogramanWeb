@@ -35,7 +35,7 @@
 
         <article class="food-card" style="max-width: 720px; margin: 0 auto;">
             <div class="food-image" style="height: 300px;">
-                <img src="{{ asset($item->getImg()) }}" alt="{{ $item->getTitle() }}">
+                <img src="{{ $item->getImageUrl() }}" alt="{{ $item->getTitle() }}">
                 <span class="food-badge">{{ $item->getCategoryLabel() }}</span>
             </div>
             <div class="food-details">
