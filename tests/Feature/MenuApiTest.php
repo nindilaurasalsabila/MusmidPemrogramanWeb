@@ -3,19 +3,79 @@
 namespace Tests\Feature;
 
 use App\Models\MenuItem;
+use App\Models\User;
 use Database\Seeders\MenuItemSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class MenuApiTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_api_returns_menu_list_and_single_item(): void
+    private function createTestUser(): User
+    {
+        return User::create([
+            'name' => 'User TapEat',
+            'email' => 'user@example.com',
+            'password' => Hash::make('password'),
+        ]);
+    }
+
+    private function obtainJwtToken(): string
+    {
+        $this->createTestUser();
+
+        $response = $this->postJson('/api/login', [
+            'email' => 'user@example.com',
+            'password' => 'password',
+        ]);
+
+        $response->assertStatus(200)
+            ->assertJsonStructure(['access_token', 'token_type', 'expires_in', 'user'])
+            ->assertJsonPath('token_type', 'bearer');
+
+        return (string) $response->json('access_token');
+    }
+
+    public function test_login_rejects_invalid_credentials(): void
+    {
+        $this->createTestUser();
+
+        // Wrong password
+        $this->postJson('/api/login', [
+            'email' => 'user@example.com',
+            'password' => 'wrong-password',
+        ])->assertStatus(401);
+
+        // Unknown email
+        $this->postJson('/api/login', [
+            'email' => 'missing@example.com',
+            'password' => 'password',
+        ])->assertStatus(401);
+    }
+
+    public function test_protected_api_rejects_missing_or_invalid_token(): void
+    {
+        // No token -> 401 Unauthenticated.
+        $this->getJson('/api/menus')
+            ->assertStatus(401)
+            ->assertJsonPath('message', 'Unauthenticated.');
+
+        // Invalid token -> 401 Token is invalid.
+        $this->withHeader('Authorization', 'Bearer invalidtoken')
+            ->getJson('/api/menus')
+            ->assertStatus(401)
+            ->assertJsonPath('message', 'Token is invalid.');
+    }
+
+    public function test_authenticated_api_returns_menu_list_and_single_item(): void
     {
         $this->seed(MenuItemSeeder::class);
+        $token = $this->obtainJwtToken();
 
-        $this->getJson('/api/menus')
+        $this->withToken($token)
+            ->getJson('/api/menus')
             ->assertStatus(200)
             ->assertJsonStructure([
                 'data' => [
@@ -25,41 +85,48 @@ class MenuApiTest extends TestCase
 
         $menu = MenuItem::firstOrFail();
 
-        $this->getJson("/api/menus/{$menu->id}")
+        $this->withToken($token)
+            ->getJson("/api/menus/{$menu->id}")
             ->assertStatus(200)
             ->assertJsonPath('data.id', $menu->id)
             ->assertJsonPath('data.title', $menu->title);
 
-        $this->getJson('/api/menus/999999')
+        $this->withToken($token)
+            ->getJson('/api/menus/999999')
             ->assertStatus(404);
     }
 
-    public function test_api_crud_and_validation_status_codes(): void
+    public function test_authenticated_api_crud_and_validation_status_codes(): void
     {
+        $token = $this->obtainJwtToken();
+
         // Validation error: empty input -> 422
-        $this->postJson('/api/menus', [])
+        $this->withToken($token)
+            ->postJson('/api/menus', [])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['title', 'stand', 'price_num', 'stock', 'category']);
 
         // Validation error: title > 100 chars -> 422
-        $this->postJson('/api/menus', [
-            'title' => str_repeat('A', 101),
-            'stand' => 'Stand 01',
-            'price_num' => 10000,
-            'stock' => 5,
-            'category' => 'makanan-berat',
-        ])
+        $this->withToken($token)
+            ->postJson('/api/menus', [
+                'title' => str_repeat('A', 101),
+                'stand' => 'Stand 01',
+                'price_num' => 10000,
+                'stock' => 5,
+                'category' => 'makanan-berat',
+            ])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['title']);
 
         // Valid POST -> 201
-        $createResponse = $this->postJson('/api/menus', [
-            'title' => 'Bakso Malang',
-            'stand' => 'Kantin Bakso - Stand 05',
-            'price_num' => 14000,
-            'stock' => 25,
-            'category' => 'makanan-berat',
-        ]);
+        $createResponse = $this->withToken($token)
+            ->postJson('/api/menus', [
+                'title' => 'Bakso Malang',
+                'stand' => 'Kantin Bakso - Stand 05',
+                'price_num' => 14000,
+                'stock' => 25,
+                'category' => 'makanan-berat',
+            ]);
 
         $createResponse->assertStatus(201)
             ->assertJsonPath('data.title', 'Bakso Malang');
@@ -67,19 +134,21 @@ class MenuApiTest extends TestCase
         $id = $createResponse->json('data.id');
 
         // Valid PUT -> 200
-        $this->putJson("/api/menus/{$id}", [
-            'title' => 'Bakso Malang Jumbo',
-            'stand' => 'Kantin Bakso - Stand 05',
-            'price_num' => 18000,
-            'stock' => 15,
-            'category' => 'makanan-berat',
-        ])
+        $this->withToken($token)
+            ->putJson("/api/menus/{$id}", [
+                'title' => 'Bakso Malang Jumbo',
+                'stand' => 'Kantin Bakso - Stand 05',
+                'price_num' => 18000,
+                'stock' => 15,
+                'category' => 'makanan-berat',
+            ])
             ->assertStatus(200)
             ->assertJsonPath('data.title', 'Bakso Malang Jumbo')
             ->assertJsonPath('data.price_num', 18000);
 
         // DELETE -> 200
-        $this->deleteJson("/api/menus/{$id}")
+        $this->withToken($token)
+            ->deleteJson("/api/menus/{$id}")
             ->assertStatus(200)
             ->assertJsonPath('message', 'Menu berhasil dihapus.');
 
