@@ -9,7 +9,7 @@ use Illuminate\View\View;
 class CanteenController extends Controller
 {
     /**
-     * Menampilkan halaman utama katalog menu TapEat.
+     * Menampilkan halaman utama katalog menu TapEat dari database.
      */
     public function index(): View
     {
@@ -25,14 +25,12 @@ class CanteenController extends Controller
     }
 
     /**
-     * Menampilkan detail satu item menu berdasarkan key.
+     * Menampilkan detail satu item menu berdasarkan key dari database.
      */
     public function show(string $key): View
     {
         $app = CanteenApp::current();
-        $item = MenuItem::findByKey($key);
-
-        abort_if($item === null, 404, 'Menu tidak ditemukan.');
+        $item = MenuItem::where('key', $key)->firstOrFail();
 
         return view('canteen.detail', [
             'app' => $app,

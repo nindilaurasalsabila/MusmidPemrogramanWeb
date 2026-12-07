@@ -19,6 +19,7 @@
         <nav>
             <ul>
                 <li><a href="{{ route('home') }}">Beranda</a></li>
+                <li><a href="{{ route('menus.index') }}">Kelola Menu</a></li>
                 <li><a href="{{ asset('src/html/keranjang.html') }}" id="cart-link">Keranjang (0)</a></li>
                 <li><a href="{{ asset('src/html/status.html') }}">Pesanan Saya</a></li>
                 <li><a href="{{ asset('src/html/profile.html') }}">Profil Saya</a></li>
@@ -56,7 +57,7 @@
                 <button
                     type="button"
                     class="btn-cart"
-                    onclick="addToCart('{{ $item->getKey() }}')"
+                    onclick="addToCart('{{ $item->getKeyValue() }}')"
                     @if (!$item->isAvailable()) disabled style="opacity:0.55; cursor:not-allowed;" @endif
                 >
                     {{ $item->isAvailable() ? '+ Tambah ke Keranjang' : 'Stok Habis' }}
@@ -69,7 +70,7 @@
     <footer><p>&copy; 2026 {{ $app->getAppName() }} Systems. Solusi Efisien Pre-Order {{ $app->getCanteenLocation() }}.</p></footer>
 
     <script>
-        window.serverMenuDatabase = @json([$item->getKey() => $item->toArray()]);
+        window.serverMenuDatabase = @json([$item->getKeyValue() => $item->toCartArray()]);
     </script>
     <script src="{{ asset('src/js/main.js') }}"></script>
 </body>

@@ -2,102 +2,48 @@
 
 namespace App\Models;
 
-class MenuItem
-{
-    public function __construct(
-        private string $key,
-        private string $title,
-        private string $stand,
-        private int $priceNum,
-        private int $stock,
-        private string $category,
-        private string $img,
-        private bool $isAvailable = true
-    ) {
-    }
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 
-    /**
-     * Mengambil seluruh data menu kantin.
-     *
-     * @return array<int, self>
-     */
-    public static function all(): array
+class MenuItem extends Model
+{
+    protected $fillable = [
+        'key',
+        'title',
+        'stand',
+        'price_num',
+        'stock',
+        'category',
+        'img',
+        'is_available',
+    ];
+
+    protected function casts(): array
     {
         return [
-            new self(
-                'nasi-goreng',
-                'Nasi Goreng Ayam',
-                'Kantin Ibu Siti - Stand 01',
-                12000,
-                15,
-                'makanan-berat',
-                'Assets/images/nasiGoreng.jpg',
-                true
-            ),
-            new self(
-                'mie-ayam',
-                'Mie Ayam Spesial',
-                'Kantin Mie Sedap - Stand 02',
-                10000,
-                0,
-                'makanan-berat',
-                'Assets/images/nasiKuning.jpg',
-                false
-            ),
-            new self(
-                'ayam-geprek',
-                'Ayam Geprek Sambal Matah',
-                'Kantin Mbak Rini - Stand 03',
-                15000,
-                20,
-                'makanan-berat',
-                'Assets/images/nasiAyamKatsu.jpg',
-                true
-            ),
-            new self(
-                'jus-buah',
-                'Jus Alpukat / Mangga',
-                'Depot Juice Segar - Stand 07',
-                8000,
-                30,
-                'minuman',
-                'Assets/images/EstehManis.jpg',
-                true
-            ),
+            'price_num' => 'integer',
+            'stock' => 'integer',
+            'is_available' => 'boolean',
         ];
     }
 
     /**
-     * Mencari satu item menu berdasarkan key.
-     */
-    public static function findByKey(string $key): ?self
-    {
-        foreach (self::all() as $item) {
-            if ($item->key === $key) {
-                return $item;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * Mengubah daftar object MenuItem menjadi array asosiatif keyed by menu key.
+     * Mengubah koleksi object MenuItem menjadi array asosiatif keyed by menu key.
      *
-     * @param  array<int, self>  $items
+     * @param  iterable<int, self>  $items
      * @return array<string, array<string, mixed>>
      */
-    public static function toDatabaseMap(array $items): array
+    public static function toDatabaseMap(iterable $items): array
     {
         $map = [];
         foreach ($items as $item) {
-            $map[$item->getKey()] = $item->toArray();
+            $map[$item->getKeyValue()] = $item->toCartArray();
         }
 
         return $map;
     }
 
-    public function getKey(): string
+    public function getKeyValue(): string
     {
         return $this->key;
     }
@@ -114,12 +60,12 @@ class MenuItem
 
     public function getPriceNum(): int
     {
-        return $this->priceNum;
+        return (int) $this->price_num;
     }
 
     public function getStock(): int
     {
-        return $this->stock;
+        return (int) $this->stock;
     }
 
     public function getCategory(): string
@@ -134,12 +80,12 @@ class MenuItem
 
     public function isAvailable(): bool
     {
-        return $this->isAvailable && $this->stock > 0;
+        return (bool) $this->is_available && $this->getStock() > 0;
     }
 
     public function getFormattedPrice(): string
     {
-        return 'Rp ' . number_format($this->priceNum, 0, ',', '.');
+        return 'Rp ' . number_format($this->getPriceNum(), 0, ',', '.');
     }
 
     public function getCategoryLabel(): string
@@ -153,22 +99,22 @@ class MenuItem
             return 'out';
         }
 
-        if ($this->stock < 5) {
+        if ($this->getStock() < 5) {
             return 'low';
         }
 
         return 'available';
     }
 
-    public function toArray(): array
+    public function toCartArray(): array
     {
         return [
             'key' => $this->key,
             'title' => $this->title,
             'stand' => $this->stand,
-            'priceNum' => $this->priceNum,
+            'priceNum' => $this->getPriceNum(),
             'price' => $this->getFormattedPrice(),
-            'stock' => $this->stock,
+            'stock' => $this->getStock(),
             'category' => $this->category,
             'img' => $this->img,
             'isAvailable' => $this->isAvailable(),

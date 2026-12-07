@@ -19,6 +19,7 @@
         <nav>
             <ul>
                 <li><a href="{{ route('home') }}" class="active">Beranda</a></li>
+                <li><a href="{{ route('menus.index') }}">Kelola Menu</a></li>
                 <li><a href="{{ asset('src/html/keranjang.html') }}" id="cart-link">Keranjang (0)</a></li>
                 <li><a href="{{ asset('src/html/status.html') }}">Pesanan Saya</a></li>
                 <li><a href="{{ asset('src/html/profile.html') }}">Profil Saya</a></li>
@@ -77,11 +78,11 @@
                             </div>
                         </div>
                         <div class="food-actions">
-                            <a href="{{ route('menu.show', $item->getKey()) }}" class="btn-detail">Detail</a>
+                            <a href="{{ route('menu.show', $item->getKeyValue()) }}" class="btn-detail">Detail</a>
                             <button
                                 type="button"
                                 class="btn-cart"
-                                onclick="addToCart('{{ $item->getKey() }}')"
+                                onclick="addToCart('{{ $item->getKeyValue() }}')"
                                 @if (!$item->isAvailable()) disabled style="opacity:0.55; cursor:not-allowed;" @endif
                             >
                                 {{ $item->isAvailable() ? '+ Keranjang' : 'Stok Habis' }}
