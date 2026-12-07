@@ -1,9 +1,10 @@
+<?php require_once __DIR__ . '/src/php/data.php'; ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TapEat - Smart Campus Canteen Pre-Order System</title>
+    <title><?= htmlspecialchars($app->getAppName(), ENT_QUOTES, 'UTF-8'); ?> - <?= htmlspecialchars($app->getTagline(), ENT_QUOTES, 'UTF-8'); ?></title>
     <link rel="stylesheet" href="src/css/style.css">
 </head>
 <body>
@@ -12,13 +13,13 @@
         <div class="brand-container">
             <div class="brand-logo">TE</div>
             <div class="brand-name">
-                <h1>TapEat</h1>
-                <span>Smart Campus Canteen</span>
+                <h1><?= htmlspecialchars($app->getAppName(), ENT_QUOTES, 'UTF-8'); ?></h1>
+                <span><?= htmlspecialchars($app->getTagline(), ENT_QUOTES, 'UTF-8'); ?></span>
             </div>
         </div>
         <nav>
             <ul>
-                <li><a href="index.html" class="active">Beranda</a></li>
+                <li><a href="index.php" class="active">Beranda</a></li>
                 <li><a href="src/html/keranjang.html" id="cart-link">Keranjang (0)</a></li>
                 <li><a href="src/html/status.html">Pesanan Saya</a></li>
                 <li><a href="src/html/profile.html">Profil Saya</a></li>
@@ -52,11 +53,15 @@
 
         <section>
             <div class="catalog-header">
-                <h3>Datalog Menu Kantin (Data-Driven)</h3>
+                <h3>Katalog Menu Kantin (<?= htmlspecialchars($app->getCanteenLocation(), ENT_QUOTES, 'UTF-8'); ?>)</h3>
             </div>
             
-            <!-- Container untuk Render Data dari API -->
-            <div class="menu-grid" id="menu-container"></div>
+            <!-- Render Data Menu Secara Dinamis Menggunakan Object PHP -->
+            <div class="menu-grid" id="menu-container">
+                <?php foreach ($menuItems as $item): ?>
+                    <?= $item->renderCard() . "\n"; ?>
+                <?php endforeach; ?>
+            </div>
 
             <div id="empty-message" style="display:none; text-align:center; padding:30px;">
                 <p>🍽️ Maaf, menu makanan yang Anda cari tidak ditemukan.</p>
@@ -65,9 +70,12 @@
     </main>
 
     <div id="toast-notification">✓ Menu berhasil ditambahkan ke keranjang!</div>
-    <footer><p>&copy; 2026 TapEat Systems. Solusi Efisien Pre-Order Kantin Kampus UMM.</p></footer>
+    <footer><p>&copy; 2026 <?= htmlspecialchars($app->getAppName(), ENT_QUOTES, 'UTF-8'); ?> Systems. Solusi Efisien Pre-Order <?= htmlspecialchars($app->getCanteenLocation(), ENT_QUOTES, 'UTF-8'); ?>.</p></footer>
 
-    <!-- Connect ke Script Async/Await API -->
+    <!-- Data Menu dari PHP OOP untuk Keranjang & Script Interaktif -->
+    <script>
+        window.serverMenuDatabase = <?= json_encode($menuDatabase, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
+    </script>
     <script src="src/js/main.js"></script>
 </body>
 </html>

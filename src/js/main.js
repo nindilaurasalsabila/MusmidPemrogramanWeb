@@ -147,5 +147,10 @@ function addToCart(menuKey) {
 
 document.addEventListener("DOMContentLoaded", () => {
     updateCartBadge();
-    fetchMenuItems();
+    if (window.serverMenuDatabase) {
+        menuDatabase = window.serverMenuDatabase;
+        setupFilterListeners();
+    } else {
+        fetchMenuItems();
+    }
 });
