@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class MenuItem extends Model
 {
@@ -25,6 +25,22 @@ class MenuItem extends Model
             'stock' => 'integer',
             'is_available' => 'boolean',
         ];
+    }
+
+    /**
+     * Membuat key unik berbasis slug dari judul menu.
+     */
+    public static function generateUniqueKey(string $title): string
+    {
+        $baseKey = Str::slug($title) ?: 'menu';
+        $key = $baseKey;
+        $counter = 1;
+
+        while (self::where('key', $key)->exists()) {
+            $key = $baseKey . '-' . $counter++;
+        }
+
+        return $key;
     }
 
     /**

@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\MenuRequest;
 use App\Models\CanteenApp;
 use App\Models\MenuItem;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class MenuController extends Controller
@@ -33,29 +32,14 @@ class MenuController extends Controller
     }
 
     /**
-     * Menyimpan menu baru ke database (CREATE).
+     * Menyimpan menu baru ke database setelah validasi (CREATE).
      */
-    public function store(Request $request): RedirectResponse
+    public function store(MenuRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'stand' => ['required', 'string', 'max:255'],
-            'price_num' => ['required', 'integer', 'min:0'],
-            'stock' => ['required', 'integer', 'min:0'],
-            'category' => ['required', 'in:makanan-berat,camilan,minuman'],
-            'img' => ['nullable', 'string', 'max:255'],
-            'is_available' => ['nullable', 'boolean'],
-        ]);
-
-        $baseKey = Str::slug($validated['title']);
-        $key = $baseKey ?: 'menu';
-        $counter = 1;
-        while (MenuItem::where('key', $key)->exists()) {
-            $key = $baseKey . '-' . $counter++;
-        }
+        $validated = $request->validated();
 
         MenuItem::create([
-            'key' => $key,
+            'key' => MenuItem::generateUniqueKey($validated['title']),
             'title' => $validated['title'],
             'stand' => $validated['stand'],
             'price_num' => (int) $validated['price_num'],
@@ -80,19 +64,11 @@ class MenuController extends Controller
     }
 
     /**
-     * Memperbarui data menu di database (UPDATE).
+     * Memperbarui data menu di database setelah validasi (UPDATE).
      */
-    public function update(Request $request, MenuItem $menu): RedirectResponse
+    public function update(MenuRequest $request, MenuItem $menu): RedirectResponse
     {
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'stand' => ['required', 'string', 'max:255'],
-            'price_num' => ['required', 'integer', 'min:0'],
-            'stock' => ['required', 'integer', 'min:0'],
-            'category' => ['required', 'in:makanan-berat,camilan,minuman'],
-            'img' => ['nullable', 'string', 'max:255'],
-            'is_available' => ['nullable', 'boolean'],
-        ]);
+        $validated = $request->validated();
 
         $menu->update([
             'title' => $validated['title'],
